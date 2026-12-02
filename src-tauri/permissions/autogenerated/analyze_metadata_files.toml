@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-analyze-metadata-files"
+description = "Enables the analyze_metadata_files command without any pre-configured scope."
+commands.allow = ["analyze_metadata_files"]
+
+[[permission]]
+identifier = "deny-analyze-metadata-files"
+description = "Denies the analyze_metadata_files command without any pre-configured scope."
+commands.deny = ["analyze_metadata_files"]

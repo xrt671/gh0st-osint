@@ -1,0 +1,234 @@
+<!doctype html>
+{%- set d = data -%}
+{%- set m = meta -%}
+<html lang="{{ m.language }}">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="{{ m.generator }}">
+<meta name="referrer" content="no-referrer">
+<title>{{ m.title }}</title>
+<style>
+  :root { --text: #1d1d1f; --muted: #5f6066; --line: #d9d8d5; --soft: #f4f3f1; --accent: #8e1f25; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--text); font: 14px/1.5 "Inter", "Segoe UI", system-ui, sans-serif; background: #fff; }
+  main { max-width: 1040px; margin: 0 auto; padding: 32px 40px 64px; }
+  h1 { font-size: 28px; margin: 8px 0 4px; }
+  h2 { font-size: 19px; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--text); }
+  h3 { font-size: 15px; margin: 24px 0 8px; }
+  p, li { max-width: 80ch; }
+  .muted { color: var(--muted); }
+  .mono, td.mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 12.5px; word-break: break-all; }
+  .tlp { display: inline-block; background: #000; padding: 3px 10px; font: 700 13px/1.4 Consolas, monospace; letter-spacing: .04em; }
+  header.cover { border-bottom: 1px solid var(--line); padding-bottom: 20px; }
+  dl.meta { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 16px 0 0; }
+  dl.meta dt { color: var(--muted); }
+  dl.meta dd { margin: 0; }
+  .figures { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); margin: 16px 0; }
+  .figures div { background: #fff; padding: 12px 14px; }
+  .figures b { display: block; font: 600 22px/1.2 Consolas, monospace; }
+  .conclusions { white-space: pre-wrap; background: var(--soft); border-left: 3px solid var(--accent); padding: 12px 16px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; font-size: 13px; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; background: var(--soft); }
+  .badge { display: inline-block; border: 1px solid var(--line); border-radius: 3px; padding: 0 6px; font-size: 12px; white-space: nowrap; }
+  .badge.inferred { border-style: dashed; font-style: italic; }
+  .badge.corroborated, .badge.analyst_verified { border-color: var(--text); }
+  .badge.disputed, .badge.refuted { border-color: var(--accent); color: var(--accent); }
+  .verdict-malicious { color: var(--accent); font-weight: 600; }
+  .note { white-space: pre-wrap; }
+  nav.toc ol { padding-left: 20px; }
+  footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; }
+  @media print {
+    main { padding: 0; max-width: none; }
+    h2 { break-after: avoid; }
+    tr { break-inside: avoid; }
+    .tlp { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header class="cover">
+  <span class="tlp" style="color: {{ m.classificationColor }}">{{ m.classification }}</span>
+  <h1>{{ m.title }}</h1>
+  <p class="muted">{{ d.investigation.objective }}</p>
+  <dl class="meta">
+    <dt>{{ l("report.investigation", "Investigación") }}</dt><dd>{{ d.investigation.name }}</dd>
+    {%- if m.author %}<dt>{{ l("report.author", "Autor") }}</dt><dd>{{ m.author }}</dd>{% endif %}
+    <dt>{{ l("report.generatedAt", "Generado") }}</dt><dd>{{ m.generatedAt | date }}</dd>
+    <dt>{{ l("report.generatedBy", "Herramienta") }}</dt><dd>{{ m.generator }}</dd>
+    <dt>{{ l("report.opsec", "Perfil OPSEC") }}</dt><dd>{{ l("opsec." ~ d.investigation.opsecProfile, d.investigation.opsecProfile) }}</dd>
+    <dt>{{ l("report.integrity", "Historial") }}</dt>
+    <dd>{% if d.integrity.status == "valid" %}{{ l("report.integrity.valid", "Íntegro") }}{% else %}{{ l("report.integrity.broken", "Alterado") }}{% endif %} · {{ d.integrity.entries }} · <span class="mono">{{ d.integrity.lastHash or "—" }}</span></dd>
+  </dl>
+  {%- if m.redacted %}<p class="muted">{{ l("report.redacted", "Las direcciones de correo se han ocultado parcialmente.") }}</p>{% endif %}
+</header>
+
+<nav class="toc">
+  <h2>{{ l("report.toc", "Contenido") }}</h2>
+  <ol>
+    <li><a href="#summary">{{ l("report.section.summary", "Resumen ejecutivo") }}</a></li>
+    <li><a href="#scope">{{ l("report.section.scope", "Alcance y metodología") }}</a></li>
+    <li><a href="#targets">{{ l("report.section.targets", "Entidades investigadas") }}</a></li>
+    <li><a href="#relationships">{{ l("report.section.relationships", "Relaciones") }}</a></li>
+    {%- if d.threats %}<li><a href="#threats">{{ l("report.section.threats", "Reputación de indicadores") }}</a></li>{% endif %}
+    {%- if d.decisions %}<li><a href="#decisions">{{ l("report.section.decisions", "Decisiones del analista") }}</a></li>{% endif %}
+    {%- if d.notes %}<li><a href="#notes">{{ l("report.section.notes", "Notas del analista") }}</a></li>{% endif %}
+    <li><a href="#limitations">{{ l("report.section.limitations", "Limitaciones") }}</a></li>
+    {%- if d.evidence %}<li><a href="#evidence">{{ l("report.section.evidence", "Anexo: evidencias") }}</a></li>{% endif %}
+  </ol>
+</nav>
+
+<section id="summary">
+  <h2>{{ l("report.section.summary", "Resumen ejecutivo") }}</h2>
+  {%- if m.conclusions %}
+  <div class="conclusions">{{ m.conclusions }}</div>
+  {%- else %}
+  <p class="muted">{{ l("report.conclusions.none", "El analista no ha añadido conclusiones.") }}</p>
+  {%- endif %}
+  <div class="figures">
+    <div><b>{{ d.stats.entities }}</b>{{ l("report.stats.entities", "Entidades") }}</div>
+    <div><b>{{ d.stats.relationships }}</b>{{ l("report.stats.relationships", "Relaciones") }}</div>
+    <div><b>{{ d.stats.observations }}</b>{{ l("report.stats.observations", "Observaciones") }}</div>
+    <div><b>{{ d.sources | length }}</b>{{ l("report.stats.sources", "Fuentes") }}</div>
+  </div>
+  <table>
+    <tr><th>{{ l("report.col.kind", "Tipo") }}</th><th>{{ l("report.col.count", "Número") }}</th></tr>
+    {%- for c in d.stats.entitiesByKind %}
+    <tr><td>{{ l("kind." ~ c.key, c.key) }}</td><td class="mono">{{ c.count }}</td></tr>
+    {%- endfor %}
+  </table>
+</section>
+
+<section id="scope">
+  <h2>{{ l("report.section.scope", "Alcance y metodología") }}</h2>
+  {%- if d.investigation.description %}<p>{{ d.investigation.description }}</p>{% endif %}
+  <p>{{ l("report.methodology", "") }}</p>
+  <h3>{{ l("report.runs", "Ejecuciones") }}</h3>
+  <table>
+    <tr><th>{{ l("report.col.date", "Fecha") }}</th><th>{{ l("report.col.module", "Módulo") }}</th><th>{{ l("report.col.input", "Entrada") }}</th><th>{{ l("report.col.result", "Resultado") }}</th></tr>
+    {%- for r in d.runs %}
+    <tr><td>{{ r.startedAt | date }}</td><td>{{ l("module." ~ r.module, r.module) }}</td><td class="mono">{{ r.input }}</td><td>{{ l("domain.status." ~ r.status, r.status) }}</td></tr>
+    {%- endfor %}
+  </table>
+  <h3>{{ l("report.sources", "Fuentes consultadas") }}</h3>
+  <table>
+    <tr><th>{{ l("report.col.source", "Fuente") }}</th><th>{{ l("report.col.class", "Clase") }}</th><th>{{ l("report.col.reliability", "Fiabilidad") }}</th><th>{{ l("report.col.observations", "Observaciones") }}</th></tr>
+    {%- for s in d.sources %}
+    <tr><td>{{ s.name }}{% if s.url %}<br><span class="mono muted">{{ s.url }}</span>{% endif %}</td><td>{{ l("domain.class." ~ s.class, s.class) }}</td><td class="mono">{{ s.reliability }}</td><td class="mono">{{ s.observations }}</td></tr>
+    {%- endfor %}
+  </table>
+</section>
+
+<section id="targets">
+  <h2>{{ l("report.section.targets", "Entidades investigadas") }}</h2>
+  {%- for t in d.targets %}
+  <h3>{{ l("kind." ~ t.kind, t.kind) }}: <span class="mono">{{ t.value }}</span></h3>
+  <p class="muted">{{ l("report.col.firstSeen", "Primera vez") }}: {{ t.firstSeen | date }} · {{ l("report.col.lastSeen", "Última vez") }}: {{ t.lastSeen | date }}</p>
+  {%- if t.facts %}
+  <table>
+    <tr><th>{{ l("report.col.fact", "Dato") }}</th><th>{{ l("report.col.value", "Valor") }}</th><th>{{ l("report.col.sources", "Fuentes") }}</th><th>{{ l("report.col.lastSeen", "Última vez") }}</th></tr>
+    {%- for f in t.facts %}
+    <tr><td>{{ l("predicate." ~ f.predicate, f.predicate) }}</td><td class="mono">{{ f.value }}</td><td>{{ f.sources | join(", ") }}</td><td>{{ f.lastSeen | date }}{% if not f.current %} <span class="muted">({{ l("report.notCurrent", "no visto en la última consulta") }})</span>{% endif %}</td></tr>
+    {%- endfor %}
+  </table>
+  {%- if t.factsTruncated %}<p class="muted">{{ l("report.truncated.facts", "Se muestran los primeros 300 datos.") }}</p>{% endif %}
+  {%- else %}
+  <p class="muted">{{ l("report.empty", "Sin datos.") }}</p>
+  {%- endif %}
+  {%- else %}
+  <p class="muted">{{ l("report.empty", "Sin datos.") }}</p>
+  {%- endfor %}
+</section>
+
+<section id="relationships">
+  <h2>{{ l("report.section.relationships", "Relaciones") }}</h2>
+  <p class="muted">{{ l("report.relationships.legend", "") }}</p>
+  {%- if d.relationships %}
+  <table>
+    <tr><th>{{ l("report.col.from", "Origen") }}</th><th>{{ l("report.col.relationship", "Relación") }}</th><th>{{ l("report.col.to", "Destino") }}</th><th>{{ l("report.col.status", "Estado") }}</th><th>{{ l("report.col.basis", "Base") }}</th></tr>
+    {%- for r in d.relationships %}
+    <tr>
+      <td class="mono">{{ r.from }}</td>
+      <td>{{ l("relationship." ~ r.kind, r.kind) }}</td>
+      <td class="mono">{{ r.to }}</td>
+      <td><span class="badge {{ r.status }}">{{ l("status." ~ r.status, r.status) }} · {{ r.confidence | pct }}</span></td>
+      <td>{% if r.ruleId %}{{ l("report.rule", "Regla") }}: {{ l("rule." ~ r.ruleId ~ ".name", r.ruleId) }}{% else %}{{ r.sources | join(", ") }}{% endif %}</td>
+    </tr>
+    {%- endfor %}
+  </table>
+  {%- if d.truncated.relationships %}<p class="muted">{{ l("report.truncated.relationships", "Se muestran las 3000 relaciones de mayor confianza.") }}</p>{% endif %}
+  {%- else %}
+  <p class="muted">{{ l("report.empty", "Sin datos.") }}</p>
+  {%- endif %}
+</section>
+
+{%- if d.threats %}
+<section id="threats">
+  <h2>{{ l("report.section.threats", "Reputación de indicadores") }}</h2>
+  <p class="muted">{{ l("report.threats.note", "") }}</p>
+  <table>
+    <tr><th>{{ l("report.col.indicator", "Indicador") }}</th><th>{{ l("report.col.source", "Fuente") }}</th><th>{{ l("report.col.verdict", "Veredicto") }}</th><th>{{ l("report.col.reason", "Motivo") }}</th><th>{{ l("report.col.date", "Fecha") }}</th></tr>
+    {%- for t in d.threats %}{% for v in t.verdicts %}
+    <tr><td class="mono">{% if loop.first %}{{ t.indicator }}{% endif %}</td><td>{{ v.source }}</td><td class="verdict-{{ v.verdict }}">{{ l("threat.verdict." ~ v.verdict, v.verdict) }}</td><td>{{ v.reason or "—" }}</td><td>{{ v.seen | date }}</td></tr>
+    {%- endfor %}{% endfor %}
+  </table>
+</section>
+{%- endif %}
+
+{%- if d.decisions %}
+<section id="decisions">
+  <h2>{{ l("report.section.decisions", "Decisiones del analista") }}</h2>
+  <table>
+    <tr><th>{{ l("report.col.date", "Fecha") }}</th><th>{{ l("report.col.relationship", "Relación") }}</th><th>{{ l("report.col.change", "Cambio") }}</th><th>{{ l("report.col.reason", "Motivo") }}</th></tr>
+    {%- for x in d.decisions %}
+    <tr><td>{{ x.ts | date }}</td><td><span class="mono">{{ x.subject }}</span> {{ l("relationship." ~ x.kind, x.kind) }} <span class="mono">{{ x.object }}</span></td><td>{{ l("status." ~ x.fromStatus, x.fromStatus) }} → {{ l("status." ~ x.toStatus, x.toStatus) }}</td><td>{{ x.reason or "—" }}</td></tr>
+    {%- endfor %}
+  </table>
+</section>
+{%- endif %}
+
+{%- if d.notes %}
+<section id="notes">
+  <h2>{{ l("report.section.notes", "Notas del analista") }}</h2>
+  {%- for n in d.notes %}
+  <h3>{{ n.createdAt | date }}{% if n.target %} · <span class="mono">{{ n.target }}</span>{% endif %}</h3>
+  <p class="note">{{ n.body }}</p>
+  {%- endfor %}
+</section>
+{%- endif %}
+
+<section id="limitations">
+  <h2>{{ l("report.section.limitations", "Limitaciones") }}</h2>
+  <ul>
+    {%- for i in range(1, 7) %}{% set text = l("report.limitation." ~ i, "") %}{% if text %}
+    <li>{{ text }}</li>{% endif %}{% endfor %}
+    {%- if not d.options.includeBreaches and l("report.limitation.breaches", "") %}<li>{{ l("report.limitation.breaches", "") }}</li>{% endif %}
+    {%- if d.options.minConfidence > 0 %}<li>{{ l("report.limitation.minConfidence", "") }} {{ d.options.minConfidence | pct }}</li>{% endif %}
+  </ul>
+</section>
+
+{%- if d.evidence %}
+<section id="evidence">
+  <h2>{{ l("report.section.evidence", "Anexo: evidencias") }}</h2>
+  <p class="muted">{{ l("report.evidence.note", "") }}</p>
+  <table>
+    <tr><th>{{ l("report.col.date", "Fecha") }}</th><th>{{ l("report.col.source", "Fuente") }}</th><th>{{ l("report.col.request", "Petición") }}</th><th>SHA-256</th></tr>
+    {%- for e in d.evidence %}
+    <tr><td>{{ e.fetchedAt | date }}</td><td>{{ e.source }}</td><td class="mono">{{ e.request }}</td><td class="mono">{{ e.sha256 }}</td></tr>
+    {%- endfor %}
+  </table>
+  {%- if d.truncated.evidence %}<p class="muted">{{ l("report.truncated.evidence", "Se muestran las 2000 primeras evidencias.") }}</p>{% endif %}
+</section>
+{%- endif %}
+
+<footer class="muted">
+  <span class="tlp" style="color: {{ m.classificationColor }}">{{ m.classification }}</span>
+  {{ m.title }} · {{ m.generator }} · {{ m.generatedAt | date }} · {{ d.schema }} v{{ d.schemaVersion }}
+</footer>
+</main>
+</body>
+</html>

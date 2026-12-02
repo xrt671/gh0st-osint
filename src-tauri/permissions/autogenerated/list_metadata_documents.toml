@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-list-metadata-documents"
+description = "Enables the list_metadata_documents command without any pre-configured scope."
+commands.allow = ["list_metadata_documents"]
+
+[[permission]]
+identifier = "deny-list-metadata-documents"
+description = "Denies the list_metadata_documents command without any pre-configured scope."
+commands.deny = ["list_metadata_documents"]

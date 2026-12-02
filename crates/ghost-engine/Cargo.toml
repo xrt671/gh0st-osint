@@ -1,0 +1,36 @@
+[package]
+name = "ghost-engine"
+description = "Motor de GH0ST: tareas de recolección, política OPSEC, módulos de inteligencia."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+specta = ["dep:specta", "ghost-core/specta", "ghost-store/specta"]
+
+[dependencies]
+ghost-core.workspace = true
+ghost-store.workspace = true
+ghost-net.workspace = true
+ghost-sources.workspace = true
+ghost-secrets.workspace = true
+ghost-metadata.workspace = true
+ghost-report.workspace = true
+sha2.workspace = true
+hex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+tokio.workspace = true
+uuid.workspace = true
+flate2.workspace = true
+specta = { workspace = true, optional = true }
+
+[dev-dependencies]
+tempfile.workspace = true

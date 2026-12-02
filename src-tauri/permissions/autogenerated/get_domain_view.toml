@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-get-domain-view"
+description = "Enables the get_domain_view command without any pre-configured scope."
+commands.allow = ["get_domain_view"]
+
+[[permission]]
+identifier = "deny-get-domain-view"
+description = "Denies the get_domain_view command without any pre-configured scope."
+commands.deny = ["get_domain_view"]

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=GH0ST
+GenericName=OSINT research platform
+GenericName[es]=Plataforma de investigación OSINT
+Comment=Investigate domains, IPs, certificates, email, metadata and organizations with full provenance
+Comment[es]=Investiga dominios, IP, certificados, correo, metadatos y organizaciones con procedencia de cada dato
+Exec=gh0st-osint
+Icon=gh0st-osint
+Terminal=false
+Categories=Utility;Network;
+Keywords=osint;investigation;dns;whois;certificate;
+StartupWMClass=gh0st

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-get-entity-provenance"
+description = "Enables the get_entity_provenance command without any pre-configured scope."
+commands.allow = ["get_entity_provenance"]
+
+[[permission]]
+identifier = "deny-get-entity-provenance"
+description = "Denies the get_entity_provenance command without any pre-configured scope."
+commands.deny = ["get_entity_provenance"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-expand-entity"
+description = "Enables the expand_entity command without any pre-configured scope."
+commands.allow = ["expand_entity"]
+
+[[permission]]
+identifier = "deny-expand-entity"
+description = "Denies the expand_entity command without any pre-configured scope."
+commands.deny = ["expand_entity"]

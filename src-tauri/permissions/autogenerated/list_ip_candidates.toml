@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-list-ip-candidates"
+description = "Enables the list_ip_candidates command without any pre-configured scope."
+commands.allow = ["list_ip_candidates"]
+
+[[permission]]
+identifier = "deny-list-ip-candidates"
+description = "Denies the list_ip_candidates command without any pre-configured scope."
+commands.deny = ["list_ip_candidates"]

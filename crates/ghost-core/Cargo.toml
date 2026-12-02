@@ -1,0 +1,26 @@
+[package]
+name = "ghost-core"
+description = "Tipos de dominio de GH0ST: investigaciones, entidades, procedencia, OPSEC. Sin E/S."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# Deriva `specta::Type` para exponer los tipos en los bindings TypeScript del shell.
+specta = ["dep:specta"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+idna.workspace = true
+psl.workspace = true
+url.workspace = true
+specta = { workspace = true, optional = true }
+

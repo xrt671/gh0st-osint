@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-run-domain-lookup"
+description = "Enables the run_domain_lookup command without any pre-configured scope."
+commands.allow = ["run_domain_lookup"]
+
+[[permission]]
+identifier = "deny-run-domain-lookup"
+description = "Denies the run_domain_lookup command without any pre-configured scope."
+commands.deny = ["run_domain_lookup"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-get-threat-view"
+description = "Enables the get_threat_view command without any pre-configured scope."
+commands.allow = ["get_threat_view"]
+
+[[permission]]
+identifier = "deny-get-threat-view"
+description = "Denies the get_threat_view command without any pre-configured scope."
+commands.deny = ["get_threat_view"]

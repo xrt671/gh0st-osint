@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-list-email-targets"
+description = "Enables the list_email_targets command without any pre-configured scope."
+commands.allow = ["list_email_targets"]
+
+[[permission]]
+identifier = "deny-list-email-targets"
+description = "Denies the list_email_targets command without any pre-configured scope."
+commands.deny = ["list_email_targets"]

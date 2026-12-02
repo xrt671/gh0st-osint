@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-run-certificate-lookup"
+description = "Enables the run_certificate_lookup command without any pre-configured scope."
+commands.allow = ["run_certificate_lookup"]
+
+[[permission]]
+identifier = "deny-run-certificate-lookup"
+description = "Denies the run_certificate_lookup command without any pre-configured scope."
+commands.deny = ["run_certificate_lookup"]

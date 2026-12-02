@@ -1,0 +1,30 @@
+[package]
+name = "ghost-sources"
+description = "Adaptadores a fuentes: DNS, RDAP, WHOIS, Certificate Transparency, BGP y geolocalización local."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ghost-core.workspace = true
+ghost-net.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+url.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+tokio.workspace = true
+time.workspace = true
+maxminddb.workspace = true
+x509-parser.workspace = true
+base64.workspace = true
+sha2.workspace = true
+sha1.workspace = true
+hex.workspace = true
+futures-util.workspace = true
+ghost-metadata.workspace = true

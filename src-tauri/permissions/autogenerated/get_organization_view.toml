@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-get-organization-view"
+description = "Enables the get_organization_view command without any pre-configured scope."
+commands.allow = ["get_organization_view"]
+
+[[permission]]
+identifier = "deny-get-organization-view"
+description = "Denies the get_organization_view command without any pre-configured scope."
+commands.deny = ["get_organization_view"]

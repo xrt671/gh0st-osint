@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-get-email-view"
+description = "Enables the get_email_view command without any pre-configured scope."
+commands.allow = ["get_email_view"]
+
+[[permission]]
+identifier = "deny-get-email-view"
+description = "Denies the get_email_view command without any pre-configured scope."
+commands.deny = ["get_email_view"]

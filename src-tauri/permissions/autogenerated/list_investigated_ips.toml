@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-list-investigated-ips"
+description = "Enables the list_investigated_ips command without any pre-configured scope."
+commands.allow = ["list_investigated_ips"]
+
+[[permission]]
+identifier = "deny-list-investigated-ips"
+description = "Denies the list_investigated_ips command without any pre-configured scope."
+commands.deny = ["list_investigated_ips"]

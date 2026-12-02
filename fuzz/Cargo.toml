@@ -1,0 +1,24 @@
+# Fuzzing continuo de los parsers de metadatos. Fuera del workspace: necesita
+# Rust nightly y libFuzzer. Uso: `cargo +nightly fuzz run analyze`.
+[package]
+name = "ghost-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+ghost-metadata = { path = "../crates/ghost-metadata" }
+
+[[bin]]
+name = "analyze"
+path = "fuzz_targets/analyze.rs"
+test = false
+doc = false
+bench = false
+
+# Proyecto independiente: no forma parte del workspace principal.
+[workspace]

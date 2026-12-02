@@ -1,0 +1,57 @@
+# cargo-deny: vulnerabilidades, licencias y orígenes de dependencias.
+# https://embarkstudios.github.io/cargo-deny/
+
+[graph]
+targets = [
+  "x86_64-pc-windows-msvc",
+  "x86_64-unknown-linux-gnu",
+]
+all-features = false
+
+[advisories]
+# Cualquier advisory de RustSec es un error. Las excepciones se documentan aquí con su motivo.
+# El ecosistema GTK3 (gtk-rs) del que depende Tauri en Linux está marcado como sin mantenimiento;
+# es un riesgo conocido y aceptado mientras Tauri 2 dependa de él.
+unmaintained = "workspace"
+ignore = [
+  # quick-xml 0.38 (RUSTSEC-2026-0194, coste cuadrático con atributos repetidos; RUSTSEC-2026-0195,
+  # memoria sin límite en NsReader). Solo llega por typst → hayagriva → citationberg, que analiza
+  # estilos CSL de bibliografía. No es alcanzable en GH0ST: la plantilla del informe no usa
+  # `bibliography()`, el mundo de Typst solo sirve `main.typ` y `data.json` (ghost-report/src/pdf.rs)
+  # y los datos nunca se interpretan como marcado. El parser XML propio (ghost-metadata) usa
+  # quick-xml 0.42, ya corregida. Revisar al actualizar typst.
+  { id = "RUSTSEC-2026-0194", reason = "solo vía la bibliografía de typst, no alcanzable" },
+  { id = "RUSTSEC-2026-0195", reason = "solo vía la bibliografía de typst, no alcanzable" },
+]
+
+[licenses]
+# Licencias permisivas compatibles con cualquier modelo de distribución del proyecto.
+allow = [
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "MIT",
+  "MIT-0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Zlib",
+  "Unicode-3.0",
+  "Unicode-DFS-2016",
+  "CC0-1.0",
+  "BSL-1.0",
+  "MPL-2.0",
+  "CDLA-Permissive-2.0",
+]
+confidence-threshold = 0.9
+# Los crates propios no se publican; no exigen licencia declarada.
+private = { ignore = true }
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

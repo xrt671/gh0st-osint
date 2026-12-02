@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-explain-relationship"
+description = "Enables the explain_relationship command without any pre-configured scope."
+commands.allow = ["explain_relationship"]
+
+[[permission]]
+identifier = "deny-explain-relationship"
+description = "Denies the explain_relationship command without any pre-configured scope."
+commands.deny = ["explain_relationship"]

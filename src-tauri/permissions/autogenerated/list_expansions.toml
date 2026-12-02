@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-list-expansions"
+description = "Enables the list_expansions command without any pre-configured scope."
+commands.allow = ["list_expansions"]
+
+[[permission]]
+identifier = "deny-list-expansions"
+description = "Denies the list_expansions command without any pre-configured scope."
+commands.deny = ["list_expansions"]

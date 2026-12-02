@@ -1,0 +1,37 @@
+# Rust
+/target/
+
+# Node / Vite
+node_modules/
+/dist/
+*.tsbuildinfo
+
+# Tauri
+/src-tauri/gen/schemas/
+
+# Entorno y secretos (nunca versionar)
+.env
+.env.*
+!.env.example
+
+# Datos de investigaciones locales
+*.gh0st
+*.gh0st-wal
+*.gh0st-shm
+*.ghost
+*.ghost-wal
+*.ghost-shm
+
+# Editores / SO
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Playwright
+test-results/
+playwright-report/
+
+# Notas internas del mantenedor (solo en local)
+NOTAS.md

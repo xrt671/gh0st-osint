@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-list-graph-views"
+description = "Enables the list_graph_views command without any pre-configured scope."
+commands.allow = ["list_graph_views"]
+
+[[permission]]
+identifier = "deny-list-graph-views"
+description = "Denies the list_graph_views command without any pre-configured scope."
+commands.deny = ["list_graph_views"]

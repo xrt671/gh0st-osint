@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-save-graph-view"
+description = "Enables the save_graph_view command without any pre-configured scope."
+commands.allow = ["save_graph_view"]
+
+[[permission]]
+identifier = "deny-save-graph-view"
+description = "Denies the save_graph_view command without any pre-configured scope."
+commands.deny = ["save_graph_view"]

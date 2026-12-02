@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" rx="200" fill="#0B0B0C"/>
+  <rect x="24" y="24" width="976" height="976" rx="180" fill="none" stroke="#2A2B2F" stroke-width="16"/>
+  <!-- "G" geométrica: arco abierto con barra interior -->
+  <path d="M740 340 A270 270 0 1 0 782 560 L782 512 L560 512"
+        fill="none" stroke="#E6E4E1" stroke-width="88" stroke-linecap="square"/>
+  <circle cx="512" cy="512" r="44" fill="#8B1E24"/>
+</svg>

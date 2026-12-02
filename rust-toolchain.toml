@@ -1,0 +1,5 @@
+[toolchain]
+# Fijado para builds reproducibles. Se actualiza de forma explícita.
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

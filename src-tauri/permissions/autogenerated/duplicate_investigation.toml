@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-duplicate-investigation"
+description = "Enables the duplicate_investigation command without any pre-configured scope."
+commands.allow = ["duplicate_investigation"]
+
+[[permission]]
+identifier = "deny-duplicate-investigation"
+description = "Denies the duplicate_investigation command without any pre-configured scope."
+commands.deny = ["duplicate_investigation"]

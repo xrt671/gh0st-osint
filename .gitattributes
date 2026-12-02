@@ -1,0 +1,5 @@
+# Finales de línea LF en el repositorio para que los archivos generados (ui/bindings.ts)
+# sean idénticos en Windows y Linux.
+* text=auto eol=lf
+*.ico binary
+*.png binary

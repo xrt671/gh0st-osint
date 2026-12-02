@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-get-ip-view"
+description = "Enables the get_ip_view command without any pre-configured scope."
+commands.allow = ["get_ip_view"]
+
+[[permission]]
+identifier = "deny-get-ip-view"
+description = "Denies the get_ip_view command without any pre-configured scope."
+commands.deny = ["get_ip_view"]

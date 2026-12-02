@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-import-geo-db"
+description = "Enables the import_geo_db command without any pre-configured scope."
+commands.allow = ["import_geo_db"]
+
+[[permission]]
+identifier = "deny-import-geo-db"
+description = "Denies the import_geo_db command without any pre-configured scope."
+commands.deny = ["import_geo_db"]

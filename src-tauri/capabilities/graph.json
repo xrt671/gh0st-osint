@@ -1,0 +1,19 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "graph",
+  "description": "Ventana independiente del grafo: solo lectura del grafo, la procedencia y los artefactos de la investigación activa.",
+  "windows": [
+    "graph"
+  ],
+  "permissions": [
+    "core:default",
+    "allow-app-info",
+    "allow-list-investigations",
+    "allow-get-graph",
+    "allow-get-entity-provenance",
+    "allow-explain-relationship",
+    "allow-list-graph-views",
+    "allow-export-graph",
+    "allow-get-artifact"
+  ]
+}

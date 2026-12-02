@@ -1,0 +1,186 @@
+name: Release
+
+# Pushing a vX.Y.Z tag builds the installers on each system and leaves them in a draft
+# release. Nothing is published without review: the draft is published by hand.
+#
+# Secrets:
+#   TAURI_SIGNING_PRIVATE_KEY, TAURI_SIGNING_PRIVATE_KEY_PASSWORD  (required: updater signing)
+#   WINDOWS_CERTIFICATE (base64 PFX), WINDOWS_CERTIFICATE_PASSWORD  (optional: Authenticode)
+#   AUR_SSH_PRIVATE_KEY  (optional: publish the PKGBUILD to the AUR)
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag (vX.Y.Z)
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  check-version:
+    name: Consistent version
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      # The third-party notices read the licenses from node_modules and cargo metadata.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Tag matches tauri.conf.json, Cargo.toml and package.json
+        run: |
+          v="${TAG#v}"
+          test "$(jq -r .version src-tauri/tauri.conf.json)" = "$v"
+          test "$(jq -r .version package.json)" = "$v"
+          grep -q "^version = \"$v\"" Cargo.toml
+          node scripts/third-party-notices.mjs --check
+
+  build:
+    name: Installers (${{ matrix.name }})
+    needs: check-version
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+          # The oldest supported glibc sets the compatibility of the AppImage and the .deb.
+          - name: Linux
+            os: ubuntu-22.04
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      # Runners come with ~14 GB free; with Typst and Tauri the build no longer fits.
+      - name: Free disk space (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup             /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift
+          sudo docker image prune --all --force > /dev/null 2>&1 || true
+          df -h /
+
+      - name: System dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf rpm
+
+      - name: Toolchain Rust
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Authenticode certificate (if configured)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          if (-not $env:WINDOWS_CERTIFICATE) {
+            Write-Host "::warning::No Authenticode certificate: the Windows installers will not be signed."
+            exit 0
+          }
+          $pfx = Join-Path $env:RUNNER_TEMP "cert.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          $password = ConvertTo-SecureString $env:WINDOWS_CERTIFICATE_PASSWORD -AsPlainText -Force
+          $cert = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My -Password $password
+          Remove-Item $pfx
+          $conf = Get-Content src-tauri/tauri.release.conf.json -Raw | ConvertFrom-Json
+          $conf.bundle | Add-Member -NotePropertyName windows -NotePropertyValue @{ certificateThumbprint = $cert.Thumbprint }
+          $conf | ConvertTo-Json -Depth 10 | Set-Content src-tauri/tauri.release.conf.json -Encoding utf8
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: ${{ env.TAG }}
+          releaseName: GH0ST ${{ env.TAG }}
+          releaseBody: Review these notes before publishing. SHA-256 checksums in SHA256SUMS.txt.
+          releaseDraft: true
+          prerelease: false
+          includeUpdaterJson: true
+          # The generic windows-x86_64 entry points to the primary installer (NSIS), not the MSI.
+          updaterJsonPreferNsis: true
+          args: --config src-tauri/tauri.release.conf.json
+
+  finalize:
+    name: Checksums, SBOM and PKGBUILD
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      AUR_CONFIGURED: ${{ secrets.AUR_SSH_PRIVATE_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: SBOM (CycloneDX) of the Rust and npm dependencies
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: gh0st-${{ env.TAG }}-sbom.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: AUR PKGBUILD with the source checksum
+        run: |
+          v="${TAG#v}"
+          # The tarball can only be downloaded without authentication if the repository is public
+          # (the AUR needs that too). If it is private, the PKGBUILD gets SKIP and a warning.
+          if curl -fsSL -o source.tar.gz "https://github.com/${GITHUB_REPOSITORY}/archive/refs/tags/${TAG}.tar.gz"; then
+            sum=$(sha256sum source.tar.gz | cut -d' ' -f1)
+          else
+            echo "::warning::Could not download the source (private repository?): PKGBUILD with sha256sums=SKIP"
+            sum=SKIP
+          fi
+          mkdir -p aur
+          sed -e "s/^pkgver=.*/pkgver=${v}/" -e "s/^sha256sums=.*/sha256sums=('${sum}')/" \
+            packaging/aur/PKGBUILD > aur/PKGBUILD
+          cp aur/PKGBUILD "PKGBUILD"
+
+      - name: SHA256SUMS.txt of every release file
+        run: |
+          mkdir dist-release
+          gh release download "$TAG" --dir dist-release --pattern '*'
+          cp "gh0st-${TAG}-sbom.cdx.json" PKGBUILD dist-release/
+          (cd dist-release && sha256sum -- * | grep -v SHA256SUMS > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          gh release upload "$TAG" --clobber \
+            dist-release/SHA256SUMS.txt "dist-release/gh0st-${TAG}-sbom.cdx.json" dist-release/PKGBUILD
+
+      - name: Publish to the AUR (if configured)
+        if: env.AUR_CONFIGURED == 'true'
+        uses: KSXGitHub/github-actions-deploy-aur@v4.2.0
+        with:
+          pkgname: gh0st-osint
+          pkgbuild: aur/PKGBUILD
+          commit_username: gh0st-release
+          commit_email: gh0st-release@users.noreply.github.com
+          ssh_private_key: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+          commit_message: GH0ST ${{ env.TAG }}
+          updpkgsums: false

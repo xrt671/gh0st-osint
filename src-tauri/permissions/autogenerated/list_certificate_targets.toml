@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-list-certificate-targets"
+description = "Enables the list_certificate_targets command without any pre-configured scope."
+commands.allow = ["list_certificate_targets"]
+
+[[permission]]
+identifier = "deny-list-certificate-targets"
+description = "Denies the list_certificate_targets command without any pre-configured scope."
+commands.deny = ["list_certificate_targets"]

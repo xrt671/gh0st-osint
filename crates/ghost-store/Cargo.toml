@@ -1,0 +1,32 @@
+[package]
+name = "ghost-store"
+description = "Persistencia de GH0ST: catálogo e investigaciones en SQLite, migraciones, historial."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+specta = ["dep:specta", "ghost-core/specta"]
+
+[dependencies]
+ghost-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+time.workspace = true
+uuid.workspace = true
+rusqlite.workspace = true
+rusqlite_migration.workspace = true
+sha2.workspace = true
+zstd.workspace = true
+hex.workspace = true
+specta = { workspace = true, optional = true }
+
+[dev-dependencies]
+tempfile.workspace = true

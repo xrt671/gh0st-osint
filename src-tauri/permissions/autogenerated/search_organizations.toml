@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-search-organizations"
+description = "Enables the search_organizations command without any pre-configured scope."
+commands.allow = ["search_organizations"]
+
+[[permission]]
+identifier = "deny-search-organizations"
+description = "Denies the search_organizations command without any pre-configured scope."
+commands.deny = ["search_organizations"]

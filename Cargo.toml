@@ -1,0 +1,87 @@
+[workspace]
+resolver = "3"
+# Los crates de crates/ se añaden cuando una funcionalidad los necesita (ver docs/architecture.md).
+members = ["src-tauri", "crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+license = "Apache-2.0"
+
+# Versiones compartidas: cada crate declara `dep = { workspace = true }`.
+[workspace.dependencies]
+ghost-core = { path = "crates/ghost-core" }
+ghost-store = { path = "crates/ghost-store" }
+ghost-net = { path = "crates/ghost-net" }
+ghost-sources = { path = "crates/ghost-sources" }
+ghost-engine = { path = "crates/ghost-engine" }
+ghost-secrets = { path = "crates/ghost-secrets" }
+ghost-metadata = { path = "crates/ghost-metadata" }
+ghost-report = { path = "crates/ghost-report" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tracing = "0.1"
+time = { version = "0.3.55", features = ["serde", "formatting", "parsing"] }
+uuid = { version = "1.29", features = ["v7", "serde"] }
+specta = { version = "=2.0.0-rc.28", features = ["derive", "uuid", "time"] }
+rusqlite = { version = "0.43", features = ["bundled"] }
+rusqlite_migration = "2.9"
+sha2 = "0.11"
+hex = "0.4"
+tempfile = "3.27"
+idna = "1.1"
+psl = "2.1"
+url = "2.5"
+zstd = "0.14"
+tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "time", "net", "io-util", "sync", "fs"] }
+tokio-util = "0.7"
+# TLS con rustls y el proveedor `ring` (aws-lc-rs exigiría CMake/NASM para compilar en Windows).
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "http2", "charset", "socks"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+hickory-proto = { version = "0.26", default-features = false, features = ["std"] }
+# Lectura de bases MMDB (geolocalización local DB-IP Lite). Sin `mmap`: exige `unsafe`.
+maxminddb = "0.33"
+flate2 = "1.1"
+# Certificate Intelligence: handshake TLS propio, raíces de Mozilla sin red y parseo X.509.
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+webpki-root-certs = "1"
+x509-parser = "0.18"
+base64 = "0.22"
+sha1 = "0.11"
+# Claves de API en el llavero del SO: Credential Manager (Windows), Secret Service por zbus
+# (Linux, sin libdbus), Keychain (macOS).
+keyring = "4.2"
+# Metadata Intelligence: parsers en Rust puro, sin `unsafe` propio ni código nativo.
+kamadak-exif = "0.6"
+zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
+quick-xml = "0.42"
+regex = "1.13"
+md-5 = "0.11"
+futures-util = { version = "0.3", default-features = false, features = ["alloc"] }
+# Informes (ADR 0007): HTML con autoescape y PDF con Typst embebido (fuentes incluidas).
+minijinja = { version = "3.1", default-features = false, features = ["builtins", "serde", "adjacent_loop_items"] }
+typst = "0.15.1"
+typst-pdf = "0.15.1"
+typst-layout = "0.15.1"
+typst-assets = { version = "0.15.1", features = ["fonts"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+dbg_macro = "warn"
+todo = "warn"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "unwind"
+strip = "symbols"

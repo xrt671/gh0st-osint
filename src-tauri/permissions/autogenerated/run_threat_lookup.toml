@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-run-threat-lookup"
+description = "Enables the run_threat_lookup command without any pre-configured scope."
+commands.allow = ["run_threat_lookup"]
+
+[[permission]]
+identifier = "deny-run-threat-lookup"
+description = "Denies the run_threat_lookup command without any pre-configured scope."
+commands.deny = ["run_threat_lookup"]

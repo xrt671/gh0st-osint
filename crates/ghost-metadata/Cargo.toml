@@ -1,0 +1,24 @@
+[package]
+name = "ghost-metadata"
+description = "Extracción local de metadatos de archivos (EXIF, XMP, PNG, PDF, OOXML, ODF): sin red, sin ejecutar ni modificar nada."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+kamadak-exif.workspace = true
+zip.workspace = true
+quick-xml.workspace = true
+flate2.workspace = true
+regex.workspace = true
+md-5.workspace = true
+sha1.workspace = true
+sha2.workspace = true
+hex.workspace = true
+serde.workspace = true
+

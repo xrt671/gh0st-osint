@@ -1,0 +1,35 @@
+name: Fuzzing
+
+# Continuous fuzzing of the metadata parsers (hostile files). Weekly and on demand: it is
+# slow and needs Rust nightly, so it does not block every push.
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: Fuzzing seconds
+        default: "900"
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    name: cargo-fuzz (ghost-metadata)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust nightly and cargo-fuzz
+        run: |
+          rustup toolchain install nightly --profile minimal
+          cargo +nightly install cargo-fuzz --locked
+      - name: Fuzzing
+        working-directory: fuzz
+        run: cargo +nightly fuzz run analyze -- -max_total_time=${{ inputs.seconds || '900' }} -rss_limit_mb=2048 -timeout=10
+      - name: Failing inputs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-artifacts
+          path: fuzz/artifacts/
