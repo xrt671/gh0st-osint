@@ -41,10 +41,12 @@ the fonts, crates and npm packages). On Windows they sit next to the executable;
 2. `git tag vX.Y.Z && git push origin vX.Y.Z`.
 3. The `release.yml` workflow:
    - checks that the three versions match the tag and that the notices are up to date;
+   - creates a single **draft** release for the tag (or reuses the draft of an earlier attempt;
+     it stops if that version is already published), so every build uploads to the same one;
    - builds on Windows and on Ubuntu 22.04 (minimum glibc for the AppImage and the `.deb`);
    - signs the updater packages and, if a certificate is available, the installers with
      Authenticode;
-   - creates a **draft** release with the installers and `latest.json`;
+   - uploads the installers to the draft; `latest.json` gathers the platforms of every build;
    - adds `SHA256SUMS.txt`, the CycloneDX SBOM (`gh0st-vX.Y.Z-sbom.cdx.json`) and the `PKGBUILD`
      with the source checksum (`SKIP` while the repository is private);
    - if an AUR key is configured, publishes the `PKGBUILD` to the AUR.

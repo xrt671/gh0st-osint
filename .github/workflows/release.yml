@@ -46,9 +46,51 @@ jobs:
           grep -q "^version = \"$v\"" Cargo.toml
           node scripts/third-party-notices.mjs --check
 
+  # A single draft for every build. If each build created its own (tauri-action does when it
+  # finds none), the Windows and Linux files would end up in two different drafts.
+  draft:
+    name: Draft release
+    needs: check-version
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    outputs:
+      id: ${{ steps.draft.outputs.id }}
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - id: draft
+        run: |
+          # GraphQL: the REST release list can lag behind for minutes (that is how two
+          # drafts appeared in 0.1.1).
+          releases=$(gh api graphql \
+            -F owner="${GITHUB_REPOSITORY%/*}" -F name="${GITHUB_REPOSITORY#*/}" \
+            -f query='query($owner: String!, $name: String!) {
+              repository(owner: $owner, name: $name) {
+                releases(first: 100, orderBy: {field: CREATED_AT, direction: DESC}) {
+                  nodes { databaseId tagName isDraft }
+                }
+              }
+            }' \
+            --jq ".data.repository.releases.nodes[] | select(.tagName == \"${TAG}\") | \"\(.databaseId) \(.isDraft)\"")
+          if echo "$releases" | grep -q " false$"; then
+            echo "::error::${TAG} is already published; delete it or use a new version."
+            exit 1
+          fi
+          # Reuse the draft of an earlier attempt (re-run) instead of creating another one.
+          id=$(echo "$releases" | awk '$2 == "true" { print $1; exit }')
+          if [ -z "$id" ]; then
+            id=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/releases" \
+              -f tag_name="$TAG" -f name="GH0ST ${TAG#v}" \
+              -f body="Review these notes before publishing. SHA-256 checksums in SHA256SUMS.txt." \
+              -F draft=true -F prerelease=false --jq .id)
+          fi
+          echo "Draft release: $id"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
   build:
     name: Installers (${{ matrix.name }})
-    needs: check-version
+    needs: draft
     permissions:
       contents: write
     strategy:
@@ -70,7 +112,8 @@ jobs:
       - name: Free disk space (Linux)
         if: runner.os == 'Linux'
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup             /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift
           sudo docker image prune --all --force > /dev/null 2>&1 || true
           df -h /
 
@@ -115,11 +158,9 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
+          # Uploads to the draft created above; latest.json gathers the platforms of every build.
+          releaseId: ${{ needs.draft.outputs.id }}
           tagName: ${{ env.TAG }}
-          releaseName: GH0ST ${{ env.TAG }}
-          releaseBody: Review these notes before publishing. SHA-256 checksums in SHA256SUMS.txt.
-          releaseDraft: true
-          prerelease: false
           includeUpdaterJson: true
           # The generic windows-x86_64 entry points to the primary installer (NSIS), not the MSI.
           updaterJsonPreferNsis: true
@@ -127,7 +168,7 @@ jobs:
 
   finalize:
     name: Checksums, SBOM and PKGBUILD
-    needs: build
+    needs: [draft, build]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
