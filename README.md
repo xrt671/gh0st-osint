@@ -1,33 +1,75 @@
 # GH0ST
 
-Desktop OSINT and cyber intelligence platform for Windows and Linux. Every piece of data keeps its
-provenance, inferences are never presented as facts, and investigations stay on your machine.
+[![Latest release](https://img.shields.io/github/v/release/xrt671/gh0st-osint?label=release)](https://github.com/xrt671/gh0st-osint/releases/latest)
+[![CI](https://github.com/xrt671/gh0st-osint/actions/workflows/ci.yml/badge.svg)](https://github.com/xrt671/gh0st-osint/actions/workflows/ci.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
+![Platforms: Windows and Linux](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-informational)
 
-## Features
+**A desktop OSINT and cyber intelligence workbench where every piece of data can prove where it
+came from.**
 
-- **Investigations** stored as portable `.gh0st` files, with a hash-chained activity log and
-  analyst notes.
-- **Domain Intelligence**: DNS over HTTPS, RDAP/WHOIS, subdomains from Certificate Transparency.
-- **IP Intelligence**: ASN, offline geolocation (DB-IP Lite), reverse DNS.
-- **Certificate Intelligence**, **Email Intelligence** (breach exposure via Have I Been Pwned),
-  **Metadata Analysis** (EXIF, XMP, PDF, Office/ODF, parsed in an isolated process),
-  **Organization Intelligence** (GLEIF, Wikidata) and **Threat Intelligence** (VirusTotal,
-  abuse.ch, AbuseIPDB, OTX, GreyNoise, Shodan InternetDB, Tor exit list, plus **custom
-  sources**: any HTTPS JSON API you add in Settings, with its key in the system keychain).
-- **Inference engine** with deterministic rules; every inference can be verified, disputed or
-  refuted by the analyst.
-- **Interactive relationship map**: expand from any node, saved views, PNG/JSON/GraphML export.
-- **Reports** in PDF, HTML and JSON: methodology, sources and their reliability, TLP, and an
-  evidence annex with SHA-256 hashes.
-- **OPSEC**: configurable proxy (including Tor/SOCKS5), no direct contact with the target, API
-  keys kept in the system keychain.
-- **Signed updates**: checked at startup (can be turned off in Settings), installed only after
-  you confirm.
-- Interface in English and Spanish, with a light and a dark theme (or follow the system).
+GH0ST investigates domains, IP addresses, certificates, email, documents, organizations and threat
+indicators from public sources and official APIs. It keeps the original evidence of every
+finding, rates each source, separates what was observed from what was inferred, and lets you
+decide how much noise your investigation is allowed to make. Everything stays on your machine.
 
-## Download
+![GH0ST relationship graph, dark theme](docs/images/graph-dark.png)
 
-Installers are published on the [Releases](../../releases) page:
+## Why GH0ST
+
+- **Evidence, not just results.** Every fact links back to the source that reported it, when, and
+  the original response, stored unmodified with its SHA-256. Reports carry that chain with them.
+- **Inferences are never presented as facts.** Relationships are marked as observed, corroborated
+  by independent sources, verified by you, inferred, disputed or refuted. Inferences come from
+  deterministic rules that explain themselves, and you verify, dispute or refute each one.
+- **Sources have a reputation.** Each source has a reliability grade on the Admiralty scale (A–F)
+  and an independence group, so two reports from the same provider do not count as corroboration.
+- **OPSEC by design.** Each investigation has a profile: **Strict** (third-party sources only, no
+  DNS lookups of the target), **Standard** (adds DNS) or **Active** (allows direct contact, such
+  as a TLS handshake). Modules that would break the profile are skipped. All traffic can go
+  through a proxy, Tor included.
+- **Private and local.** No account, no cloud, no telemetry. Investigations are portable `.gh0st`
+  files with a hash-chained activity log; API keys live in the system keychain.
+- **Minimal by default.** GH0ST does not collect registrant contacts, the names of people behind
+  IP blocks, or executives and shareholders, and breach checks show exposure only, never
+  passwords.
+
+## What it can do
+
+| Module | What you get |
+|---|---|
+| **Domain Intelligence** | DNS over HTTPS, registration data (RDAP, falling back to WHOIS), subdomains from Certificate Transparency |
+| **IP Intelligence** | Network block and holder (RIR RDAP), ASN (Team Cymru, RIPEstat), confirmed reverse DNS, offline geolocation |
+| **Certificate Intelligence** | Certificate inventory from CT logs (CertSpotter, crt.sh), related domains through SANs, TLS handshake with the Active profile |
+| **Email Intelligence** | Address analysis, mail security posture (MX, SPF, DMARC, MTA-STS, TLS-RPT, BIMI, DKIM), breach exposure (Have I Been Pwned) and password checks by k-anonymity |
+| **Metadata Analysis** | EXIF, XMP, PNG, PDF (including earlier revisions), Office and OpenDocument metadata, hashes and sensitive-information hints; files are parsed read-only in an isolated process |
+| **Organization Intelligence** | Legal entities by name or LEI (GLEIF): register data, parents and subsidiaries; public profile from Wikidata (official website, industry, listings) |
+| **Threat Intelligence** | Reputation of an IP, domain or file hash in VirusTotal, abuse.ch (URLhaus, ThreatFox, MalwareBazaar), AbuseIPDB, AlienVault OTX, GreyNoise, Shodan InternetDB and the Tor exit list, plus **custom sources**: any HTTPS JSON API you add in Settings |
+| **Relationship Graph** | Interactive map of everything found: expand from any node with the modules that fit it, filter, find paths, see why a relationship exists, save views, export PNG, JSON or GraphML, or open it in its own window |
+| **Inference engine** | Explainable rules (same organization, domain controlled through its official website or an OV certificate, group assets) with confidence scores, recalculated after every collection |
+| **Reports** | PDF, self-contained HTML and versioned JSON: methodology, sources and their reliability, relationships and their basis, your decisions, limitations, TLP marking and an evidence annex with SHA-256 hashes; each export is recorded in the activity log |
+| **Dashboard** | Key figures for the active investigation, its composition by category and the status of its evidence |
+
+The interface is available in **English and Spanish**, including the messages the sources produce,
+with a **light and a dark theme** (or follow the system). Each information category keeps its own
+color across the sidebar, the dashboard and the graph.
+
+<table>
+  <tr>
+    <td><img src="docs/images/dashboard-dark.png" alt="Dashboard, dark theme"></td>
+    <td><img src="docs/images/dashboard-light.png" alt="Dashboard, light theme"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/graph-light.png" alt="Relationship graph, light theme"></td>
+    <td><img src="docs/images/settings-light.png" alt="Settings: language and theme"></td>
+  </tr>
+</table>
+
+<sub>Screenshots use sample data with names reserved for documentation (example.com, 192.0.2.0/24).</sub>
+
+## Install
+
+Download the installer for your system from the [latest release](https://github.com/xrt671/gh0st-osint/releases/latest):
 
 | System | File |
 |---|---|
@@ -35,55 +77,46 @@ Installers are published on the [Releases](../../releases) page:
 | Linux | `.AppImage` (any distribution) · `.deb` (Debian/Ubuntu) · `.rpm` (Fedora/openSUSE) |
 | Arch Linux | `PKGBUILD` attached to each release (builds from source) |
 
-Verify downloads with `SHA256SUMS.txt`. Details in [`docs/distribution.md`](docs/distribution.md).
+Verify downloads with `SHA256SUMS.txt`. GH0ST checks for signed updates at startup (you can turn
+this off in **Settings → Updates**) and only installs one after you confirm.
 
-## Documentation
+## Getting started
 
-- [Architecture](docs/architecture.md) and [features](docs/architecture.md#8-features)
-- [Architecture decision records (ADR)](docs/adr/)
-- [Data model](docs/data-model.md)
-- [Modules](docs/modules/) and [sources](docs/sources/README.md)
-- [Threat model](docs/security/threat-model.md)
-- [Testing](docs/testing.md) and [distribution](docs/distribution.md)
+1. **Create an investigation** (**New Investigation**): give it a name, an objective and an OPSEC
+   profile. Standard suits most work; choose Strict when the target must not see any lookup.
+2. **Collect.** Open a module from the sidebar, such as Domain Intelligence, and enter a target.
+   Each step shows its source and, if something fails or is skipped, why.
+3. **Explore** the results in the **Relationship Graph**. Select any entity to see where it came
+   from, or expand it with the modules that apply to it.
+4. **Review** inferred relationships: verify, dispute or refute them; your decisions are recorded.
+5. **Report**: export a PDF, HTML or JSON report with its evidence annex.
 
-## Development requirements
+Optional: add API keys in **Settings → API keys**, set a proxy in **Settings → Network**, and
+download the offline geolocation database in **Settings → Geolocation**.
 
-| Tool | Version |
+## Sources and API keys
+
+Most sources work without any account.
+
+| Access | Sources |
 |---|---|
-| Rust | Pinned in `rust-toolchain.toml` (rustup installs it automatically) |
-| Node.js | ≥ 22 (CI uses 24) |
-| Windows | MSVC Build Tools (C++) and WebView2 (included in Windows 11) |
-| Linux | `webkit2gtk-4.1`, `librsvg`, `libayatana-appindicator` |
+| **No key** | DNS over HTTPS (Cloudflare, Quad9 or Google), RDAP and WHOIS, Certificate Transparency (CertSpotter, crt.sh), RIR RDAP, Team Cymru, RIPEstat, GLEIF, Wikidata, AlienVault OTX, GreyNoise Community, Shodan InternetDB, Tor exit list, Pwned Passwords, DB-IP Lite geolocation (downloaded once, queried offline) |
+| **Free key** | VirusTotal, abuse.ch, AbuseIPDB |
+| **Paid key** | Have I Been Pwned (breach exposure of an email address) |
 
-Arch Linux:
+Some free plans allow non-commercial use only. Limits, reliability grades and what is kept from
+each source are listed in [docs/sources](docs/sources/README.md).
 
-```sh
-sudo pacman -S --needed webkit2gtk-4.1 base-devel curl wget file openssl librsvg libayatana-appindicator
-```
+## Privacy and responsible use
 
-## Commands
+GH0ST only contacts the sources you run, GitHub (to check for updates, if enabled) and DB-IP (if
+you download the geolocation database). It sends a generic User-Agent, never your details.
 
-```sh
-npm install            # UI dependencies and Tauri CLI
-npm run tauri dev      # development app with hot reload
-npm run tauri build    # release build + installers (see docs/distribution.md)
-npm run notices        # regenerate THIRD-PARTY-NOTICES.txt
-
-npm run lint           # Biome
-npm run typecheck      # TypeScript
-npm test               # Vitest
-npm run e2e            # Playwright against the production build
-
-cargo fmt --all
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace # also regenerates ui/bindings.ts
-
-# Tests against real sources (network; not run in CI)
-cargo test -p ghost-engine --test live -- --ignored --nocapture
-```
-
-`ui/bindings.ts` is generated by `tauri-specta` from the Rust commands. Do not edit it by hand:
-after changing a command, run `cargo test` and commit the resulting file (CI checks it).
+GH0ST is meant for lawful research, security assessments of assets you are authorized to assess,
+threat intelligence and journalism. It uses public sources and official APIs only: no intrusive
+scanning, no access to accounts, no collection of credentials. You are responsible for using it in
+line with the law that applies to you (for example, the GDPR when processing personal data) and
+with each source's terms of service.
 
 ## Keyboard shortcuts
 
@@ -93,21 +126,21 @@ after changing a command, run `cargo test` and commit the resulting file (CI che
 | Ctrl+B | Show or hide the sidebar |
 | Ctrl+I | Show or hide the inspector |
 
-## Logs
+## Documentation
 
-JSON lines, rotated daily, kept for 14 days:
+- [Architecture](docs/architecture.md) and [decision records](docs/adr/)
+- [Data model](docs/data-model.md)
+- [Modules](docs/modules/) and [sources](docs/sources/README.md)
+- [Threat model](docs/security/threat-model.md)
+- [Building from source](docs/development.md), [testing](docs/testing.md) and [distribution](docs/distribution.md)
 
-- Windows: `%LOCALAPPDATA%\app.ghostosint.desktop\logs`
-- Linux: `~/.local/share/app.ghostosint.desktop/logs`
+## Status
 
-Set the level with `GH0ST_LOG` (e.g. `GH0ST_LOG=debug`).
-
-## Principles
-
-Public sources and official APIs only. No intrusive scanning, no account access, no credential
-collection. All information keeps its provenance and inferences are never presented as facts.
+GH0ST is in its 0.1 series: the features above work and are tested, and the file format is
+versioned with migrations, but expect changes between releases. Bug reports and ideas are welcome
+in [Issues](https://github.com/xrt671/gh0st-osint/issues).
 
 ## License
 
 [Apache 2.0](LICENSE). Third-party components and their licenses are listed in
-`src-tauri/resources/THIRD-PARTY-NOTICES.txt`, which ships with every package.
+`THIRD-PARTY-NOTICES.txt`, which ships with every package.
