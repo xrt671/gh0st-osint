@@ -50,13 +50,17 @@ pub(crate) fn extract(bytes: &[u8], out: &mut Collector) {
     let mut archive = match ZipArchive::new(Cursor::new(bytes)) {
         Ok(a) => a,
         Err(error) => {
-            out.warn(format!("ZIP ilegible: {error}"));
+            out.warn(ghost_core::tr!(
+                "ZIP ilegible: {error}",
+                "unreadable ZIP: {error}"
+            ));
             return;
         }
     };
     if archive.len() > out.limits.max_zip_entries {
-        out.warn(format!(
+        out.warn(ghost_core::tr!(
             "ZIP con {} entradas: demasiadas, no se analiza",
+            "ZIP with {} entries: too many, not analyzed",
             archive.len()
         ));
         return;
@@ -74,17 +78,26 @@ fn read_part(archive: &mut Archive<'_>, name: &str, out: &mut Collector) -> Opti
     let declared = file.size();
     let max = out.limits.max_part_bytes;
     if declared > max || !out.budget(declared) {
-        out.warn(format!("{name}: demasiado grande, no se analiza"));
+        out.warn(ghost_core::tr!(
+            "{name}: demasiado grande, no se analiza",
+            "{name}: too large, not analyzed"
+        ));
         return None;
     }
     let mut data = Vec::new();
     // El tamaño declarado puede mentir: se lee como mucho el máximo.
     if file.take(max + 1).read_to_end(&mut data).is_err() {
-        out.warn(format!("{name}: no se pudo descomprimir"));
+        out.warn(ghost_core::tr!(
+            "{name}: no se pudo descomprimir",
+            "{name}: could not be decompressed"
+        ));
         return None;
     }
     if data.len() as u64 > max {
-        out.warn(format!("{name}: demasiado grande, no se analiza"));
+        out.warn(ghost_core::tr!(
+            "{name}: demasiado grande, no se analiza",
+            "{name}: too large, not analyzed"
+        ));
         return None;
     }
     Some(data)
@@ -379,7 +392,10 @@ fn texts(data: &[u8], out: &mut Collector) -> Vec<(Vec<String>, String)> {
             found.push((path.to_vec(), text));
         }
     }) {
-        out.warn(format!("XML mal formado: {error}"));
+        out.warn(ghost_core::tr!(
+            "XML mal formado: {error}",
+            "malformed XML: {error}"
+        ));
     }
     found
 }

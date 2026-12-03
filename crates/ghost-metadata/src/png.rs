@@ -29,7 +29,7 @@ pub(crate) fn extract(bytes: &[u8], out: &mut Collector) {
         let len = u32::from_be_bytes([header[0], header[1], header[2], header[3]]) as usize;
         let kind = &header[4..8];
         let Some(data) = bytes.get(pos + 8..(pos + 8).saturating_add(len)) else {
-            out.warn("PNG truncado");
+            out.warn(ghost_core::tr!("PNG truncado", "truncated PNG"));
             break;
         };
         match kind {

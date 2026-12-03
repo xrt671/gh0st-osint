@@ -418,7 +418,10 @@ pub(crate) fn extract(bytes: &[u8], out: &mut Collector) {
     let encrypted = find(bytes, b"/Encrypt").is_some();
     if encrypted {
         out.property("pdf.encrypted", "true");
-        out.warn("PDF cifrado: el diccionario Info no se puede leer sin descifrarlo");
+        out.warn(ghost_core::tr!(
+            "PDF cifrado: el diccionario Info no se puede leer sin descifrarlo",
+            "encrypted PDF: the Info dictionary cannot be read without decrypting it"
+        ));
     }
 
     let objects = locate_objects(bytes);

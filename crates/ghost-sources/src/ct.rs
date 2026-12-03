@@ -115,14 +115,12 @@ impl Aggregation {
         let mut warnings = Vec::new();
         let mut notes = Vec::new();
         if self.over_limit > 0 {
-            warnings.push(format!(
-                "Resultados truncados: {} nombres no registrados por superar el máximo de {MAX_NAMES}.",
+            warnings.push(ghost_core::tr!("Resultados truncados: {} nombres no registrados por superar el máximo de {MAX_NAMES}.", "Truncated results: {} names not recorded because they exceed the maximum of {MAX_NAMES}.",
                 self.over_limit
             ));
         }
         if self.invalid > 0 {
-            notes.push(format!(
-                "{} valores de los certificados no son nombres de dominio (p. ej. direcciones de correo) y se han ignorado.",
+            notes.push(ghost_core::tr!("{} valores de los certificados no son nombres de dominio (p. ej. direcciones de correo) y se han ignorado.", "{} certificate values are not domain names (e.g. email addresses) and were ignored.",
                 self.invalid
             ));
         }
@@ -287,8 +285,9 @@ pub async fn collect_certspotter(
                     "ct-certspotter-api",
                     artifacts,
                 );
-                outcome.warnings.push(format!(
+                outcome.warnings.push(ghost_core::tr!(
                     "Resultados incompletos: la página {} falló ({error}).",
+                    "Incomplete results: page {} failed ({error}).",
                     page + 1
                 ));
                 return Ok(outcome);
@@ -317,8 +316,9 @@ pub async fn collect_certspotter(
                 "ct-certspotter-api",
                 artifacts,
             );
-            outcome.warnings.push(format!(
-                "Se consultaron solo las primeras {CERTSPOTTER_MAX_PAGES} páginas de CertSpotter."
+            outcome.warnings.push(ghost_core::tr!(
+                "Se consultaron solo las primeras {CERTSPOTTER_MAX_PAGES} páginas de CertSpotter.",
+                "Only the first {CERTSPOTTER_MAX_PAGES} CertSpotter pages were queried."
             ));
             return Ok(outcome);
         }

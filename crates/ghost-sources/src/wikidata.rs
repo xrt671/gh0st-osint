@@ -283,8 +283,9 @@ pub async fn collect(
     };
     let mut notes = Vec::new();
     if found.len() > 1 {
-        notes.push(format!(
+        notes.push(ghost_core::tr!(
             "Varios elementos de Wikidata con este LEI ({}); se usa {qid}.",
+            "Several Wikidata items with this LEI ({}); {qid} is used.",
             found.join(", ")
         ));
     }
@@ -314,14 +315,16 @@ pub async fn collect(
             Ok(fetched) => {
                 match parse_labels(&fetched.body) {
                     Ok(found) => labels = found,
-                    Err(error) => warnings.push(format!("etiquetas: {error}")),
+                    Err(error) => {
+                        warnings.push(ghost_core::tr!("etiquetas: {error}", "labels: {error}"))
+                    }
                 }
                 artifacts.push(artifact(&url, fetched));
             }
             Err(ghost_net::NetError::Cancelled) => {
                 return Err(ghost_net::NetError::Cancelled.into());
             }
-            Err(error) => warnings.push(format!("etiquetas: {error}")),
+            Err(error) => warnings.push(ghost_core::tr!("etiquetas: {error}", "labels: {error}")),
         }
     }
     let mut outcome = build_outcome(org, &item, &labels, &ghost_net::now());
@@ -386,7 +389,10 @@ pub fn build_outcome(
                 json!({ "url": website }),
                 vec!["url-host", "strip-www"],
             ),
-            None => notes.push(format!("Web oficial no reconocida como dominio: {website}")),
+            None => notes.push(ghost_core::tr!(
+                "Web oficial no reconocida como dominio: {website}",
+                "Official website not recognized as a domain: {website}"
+            )),
         }
     }
     for (predicate, ids) in [

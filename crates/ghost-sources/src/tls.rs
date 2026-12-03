@@ -47,8 +47,9 @@ async fn resolve(net: &Net, name: &str, cancel: &CancellationToken) -> Result<Ip
     for kind in [RecordKind::A, RecordKind::Aaaa] {
         let answer = net.dns_query(name, kind, cancel).await?;
         if answer.is_nxdomain() {
-            return Err(SourceError::Unsupported(format!(
-                "{name} no existe en DNS (NXDOMAIN)"
+            return Err(SourceError::Unsupported(ghost_core::tr!(
+                "{name} no existe en DNS (NXDOMAIN)",
+                "{name} does not exist in DNS (NXDOMAIN)"
             )));
         }
         if let Some(ip) = answer
@@ -60,8 +61,9 @@ async fn resolve(net: &Net, name: &str, cancel: &CancellationToken) -> Result<Ip
             return Ok(ip);
         }
     }
-    Err(SourceError::Unsupported(format!(
-        "{name} no resuelve a ninguna dirección; no hay servidor al que conectar"
+    Err(SourceError::Unsupported(ghost_core::tr!(
+        "{name} no resuelve a ninguna dirección; no hay servidor al que conectar",
+        "{name} resolves to no address; there is no server to connect to"
     )))
 }
 
@@ -200,14 +202,16 @@ pub fn build_outcome(
     ));
 
     if out_of_order {
-        notes.push("El servidor envía la cadena desordenada o con certificados que no se encadenan; solo se enlazan los pares consecutivos correctos.".into());
+        notes.push(ghost_core::tr!("El servidor envía la cadena desordenada o con certificados que no se encadenan; solo se enlazan los pares consecutivos correctos.", "The server sends the chain out of order or with certificates that do not chain; only correct consecutive pairs are linked."));
     }
     if handshake.chain_truncated {
-        warnings.push("El servidor envió una cadena anormalmente larga; se ha recortado.".into());
+        warnings.push(ghost_core::tr!(
+            "El servidor envió una cadena anormalmente larga; se ha recortado.",
+            "The server sent an abnormally long chain; it was cut."
+        ));
     }
     if invalid_names > 0 {
-        notes.push(format!(
-            "{invalid_names} nombres de los certificados no son dominios públicos válidos y no se han enlazado."
+        notes.push(ghost_core::tr!("{invalid_names} nombres de los certificados no son dominios públicos válidos y no se han enlazado.", "{invalid_names} certificate names are not valid public domains and were not linked."
         ));
     }
     Ok(SourceOutcome {

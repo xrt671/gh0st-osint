@@ -71,8 +71,9 @@ impl GeoDatabase {
         let database_type = metadata.database_type.clone();
         let lower = database_type.to_ascii_lowercase();
         if !lower.contains("city") && !lower.contains("country") {
-            return Err(SourceError::Unsupported(format!(
-                "la base «{database_type}» no es de geolocalización (City o Country)"
+            return Err(SourceError::Unsupported(ghost_core::tr!(
+                "la base «{database_type}» no es de geolocalización (City o Country)",
+                "the “{database_type}” database is not a geolocation one (City or Country)"
             )));
         }
         let build_date = i64::try_from(metadata.build_epoch)
@@ -120,8 +121,9 @@ impl GeoDatabase {
             notes: Vec::new(),
         };
         let Some(record) = record else {
-            outcome.notes.push(format!(
-                "La base de geolocalización no tiene datos de {ip}."
+            outcome.notes.push(ghost_core::tr!(
+                "La base de geolocalización no tiene datos de {ip}.",
+                "The geolocation database has no data for {ip}."
             ));
             return Ok(outcome);
         };

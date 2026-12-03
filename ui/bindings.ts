@@ -8,6 +8,11 @@ export const commands = {
 	appInfo: (options?: InvokeOptions) => typedError<AppInfo_Serialize, AppError_Serialize>(__TAURI_INVOKE("app_info", undefined, options)),
 	/**  Guarda la preferencia de tema y la aplica a todas las ventanas abiertas. */
 	setAppearance: (theme: ThemePreference, options?: InvokeOptions) => typedError<null, AppError_Serialize>(__TAURI_INVOKE("set_appearance", { theme }, options)),
+	/**
+	 *  Idioma en que el motor escribe sus mensajes (avisos de cada paso, fallos de las fuentes,
+	 *  motivos de los veredictos). La interfaz lo indica al arrancar y cada vez que cambia.
+	 */
+	setLanguage: (language: Lang, options?: InvokeOptions) => __TAURI_INVOKE<void>("set_language", { language }, options),
 	/**  Comprueba si hay una versión nueva. `None` si la instalada es la última. */
 	checkForUpdate: (options?: InvokeOptions) => typedError<UpdateInfo_Serialize | null, AppError_Serialize>(__TAURI_INVOKE("check_for_update", undefined, options)),
 	/**
@@ -1073,6 +1078,8 @@ export type JobSummary = {
 	status: RunStatus,
 	steps: StepReport[],
 };
+
+export type Lang = "es" | "en";
 
 /**  Una entidad enlazada (bloque, AS) con el hecho que la enlaza y sus propios datos. */
 export type LinkedEntityView = LinkedEntityView_Serialize | LinkedEntityView_Deserialize;

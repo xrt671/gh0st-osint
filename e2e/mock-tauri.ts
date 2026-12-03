@@ -62,6 +62,7 @@ export async function installTauriMock(page: Page, options: MockOptions = {}) {
 
       const responses: Record<string, unknown> = {
         set_appearance: null,
+        set_language: null,
         app_info: {
           name: "GH0ST",
           version: "0.1.0",

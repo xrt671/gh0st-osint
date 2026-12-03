@@ -2,6 +2,7 @@
 const COMMANDS: &[&str] = &[
     "app_info",
     "set_appearance",
+    "set_language",
     "check_for_update",
     "install_update",
     "open_view_window",

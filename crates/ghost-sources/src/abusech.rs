@@ -83,8 +83,9 @@ fn query_status(json: &Value, service: &str) -> Result<bool, SourceError> {
     match json["query_status"].as_str() {
         Some("ok") => Ok(true),
         Some("no_results" | "no_result" | "hash_not_found" | "not_found") => Ok(false),
-        Some(other) => Err(SourceError::Unsupported(format!(
+        Some(other) => Err(SourceError::Unsupported(ghost_core::tr!(
             "{service} respondió «{}»",
+            "{service} answered “{}”",
             excerpt(other, 80)
         ))),
         None => Err(SourceError::Parse(format!("{service}: falta query_status"))),
@@ -100,7 +101,10 @@ fn parse_urlhaus(
 ) -> Result<Part, SourceError> {
     if !query_status(json, "URLhaus")? {
         return Ok(Part {
-            verdict: Some((Verdict::NoReports, "URLhaus: sin URLs maliciosas".into())),
+            verdict: Some((
+                Verdict::NoReports,
+                ghost_core::tr!("URLhaus: sin URLs maliciosas", "URLhaus: no malicious URLs"),
+            )),
         });
     }
     let urls = json["urls"].as_array().cloned().unwrap_or_default();
@@ -163,7 +167,10 @@ fn parse_urlhaus(
             format!("URLhaus: {count} URLs de malware, ninguna activa"),
         )
     } else {
-        (Verdict::NoReports, "URLhaus: sin URLs maliciosas".into())
+        (
+            Verdict::NoReports,
+            ghost_core::tr!("URLhaus: sin URLs maliciosas", "URLhaus: no malicious URLs"),
+        )
     };
     Ok(Part {
         verdict: Some(verdict),
@@ -208,7 +215,10 @@ fn parse_threatfox(
 ) -> Result<Part, SourceError> {
     if !query_status(json, "ThreatFox")? {
         return Ok(Part {
-            verdict: Some((Verdict::NoReports, "ThreatFox: sin indicadores".into())),
+            verdict: Some((
+                Verdict::NoReports,
+                ghost_core::tr!("ThreatFox: sin indicadores", "ThreatFox: no indicators"),
+            )),
         });
     }
     let entries: Vec<&Value> = json["data"]
@@ -246,14 +256,23 @@ fn parse_threatfox(
         obs.tags(tags.iter().map(String::as_str), artifact);
     }
     let verdict = match entries.len() {
-        0 => (Verdict::NoReports, "ThreatFox: sin indicadores".into()),
+        0 => (
+            Verdict::NoReports,
+            ghost_core::tr!("ThreatFox: sin indicadores", "ThreatFox: no indicators"),
+        ),
         n if best_confidence >= 50 => (
             Verdict::Malicious,
-            format!("ThreatFox: {n} indicadores (confianza hasta {best_confidence} %)"),
+            ghost_core::tr!(
+                "ThreatFox: {n} indicadores (confianza hasta {best_confidence} %)",
+                "ThreatFox: {n} indicators (confidence up to {best_confidence}%)"
+            ),
         ),
         n => (
             Verdict::Suspicious,
-            format!("ThreatFox: {n} indicadores de baja confianza"),
+            ghost_core::tr!(
+                "ThreatFox: {n} indicadores de baja confianza",
+                "ThreatFox: {n} low-confidence indicators"
+            ),
         ),
     };
     Ok(Part {
@@ -335,8 +354,12 @@ pub fn build_outcome(
     target: &EntityRef,
     responses: Vec<(&'static str, Fetch)>,
 ) -> Result<SourceOutcome, SourceError> {
-    let indicator = Indicator::from_entity(target)
-        .ok_or_else(|| SourceError::Unsupported("abuse.ch no admite este tipo".into()))?;
+    let indicator = Indicator::from_entity(target).ok_or_else(|| {
+        SourceError::Unsupported(ghost_core::tr!(
+            "abuse.ch no admite este tipo",
+            "abuse.ch does not support this type"
+        ))
+    })?;
     let observed_at = responses
         .iter()
         .find_map(|(_, r)| r.as_ref().ok().map(|(a, _)| a.fetched_at.clone()))
@@ -378,7 +401,7 @@ pub fn build_outcome(
         return Err(match first_error {
             Some(e @ SourceError::Unsupported(_)) => e,
             Some(e) => SourceError::AllFailed(e.to_string()),
-            None => SourceError::AllFailed("sin consultas".into()),
+            None => SourceError::AllFailed(ghost_core::tr!("sin consultas", "no queries")),
         });
     }
     if let Some((verdict, reason)) = combine(&parts) {
@@ -409,9 +432,10 @@ async fn post(
     let artifact = threat::artifact(summary, &response);
     match response {
         Response::Found(fetched) => Ok((artifact, fetched.body)),
-        Response::NotFound { .. } => {
-            Err(SourceError::Unsupported(format!("{service} respondió 404")))
-        }
+        Response::NotFound { .. } => Err(SourceError::Unsupported(ghost_core::tr!(
+            "{service} respondió 404",
+            "{service} answered 404"
+        ))),
     }
 }
 
@@ -421,8 +445,12 @@ pub async fn collect(
     auth_key: &str,
     cancel: &CancellationToken,
 ) -> Result<SourceOutcome, SourceError> {
-    let indicator = Indicator::from_entity(target)
-        .ok_or_else(|| SourceError::Unsupported("abuse.ch no admite este tipo".into()))?;
+    let indicator = Indicator::from_entity(target).ok_or_else(|| {
+        SourceError::Unsupported(ghost_core::tr!(
+            "abuse.ch no admite este tipo",
+            "abuse.ch does not support this type"
+        ))
+    })?;
     let value = indicator.value();
     let mut responses = Vec::new();
     match &indicator {

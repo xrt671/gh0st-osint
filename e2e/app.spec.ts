@@ -140,3 +140,18 @@ test("el tema se cambia al momento en Settings y se mantiene al volver a abrir",
   await expect(page.getByRole("radio", { name: /Claro/ })).toBeChecked();
   expect(errors).toEqual([]);
 });
+
+test("el idioma se cambia en Settings y el motor lo recibe", async ({ page }) => {
+  const errors = watchErrors(page);
+  await installTauriMock(page);
+  await page.goto("/#/settings");
+  const initial = (await calls(page)).filter((c) => c.cmd === "set_language");
+  expect(initial.at(-1)?.args).toEqual({ language: "es" });
+
+  await page.getByLabel("Idioma de la interfaz").selectOption("en");
+  await expect(page.getByLabel("Interface language")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  const native = (await calls(page)).filter((c) => c.cmd === "set_language");
+  expect(native.at(-1)?.args).toEqual({ language: "en" });
+  expect(errors).toEqual([]);
+});

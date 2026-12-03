@@ -101,7 +101,12 @@ pub async fn collect(
     let base = bootstrap(net, ip, cancel)
         .await?
         .base_for(ip)
-        .ok_or_else(|| SourceError::Unsupported(format!("ningún RIR publica RDAP para {ip}")))?;
+        .ok_or_else(|| {
+            SourceError::Unsupported(ghost_core::tr!(
+                "ningún RIR publica RDAP para {ip}",
+                "no RIR publishes RDAP for {ip}"
+            ))
+        })?;
     let url = format!("{}/ip/{ip}", base.trim_end_matches('/'));
     let spec = RequestSpec {
         accept: RDAP_JSON,
@@ -111,8 +116,9 @@ pub async fn collect(
     };
     let fetched = match net.fetch(&spec, cancel).await {
         Err(NetError::Http { status: 404 }) => {
-            return Err(SourceError::Unsupported(format!(
-                "el RIR no tiene datos de {ip} (HTTP 404)"
+            return Err(SourceError::Unsupported(ghost_core::tr!(
+                "el RIR no tiene datos de {ip} (HTTP 404)",
+                "the RIR has no data for {ip} (HTTP 404)"
             )));
         }
         other => other?,
@@ -212,8 +218,7 @@ pub fn parse(ip: IpAddr, body: &[u8], observed_at: &str) -> Result<SourceOutcome
                 .push("El titular del bloque no tiene nombre.".into()),
         },
         Holder::Person => outcome.notes.push(
-            "El RIR identifica al titular del bloque como persona: su nombre no se recoge (minimización de datos)."
-                .into(),
+            ghost_core::tr!("El RIR identifica al titular del bloque como persona: su nombre no se recoge (minimización de datos).", "The RIR identifies the block holder as a person: their name is not collected (data minimization)."),
         ),
         Holder::None => {}
     }

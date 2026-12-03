@@ -6,6 +6,7 @@ import { createRoot } from "react-dom/client";
 import { createAppRouter } from "./app/router";
 import { ThemeSync } from "./app/ThemeSync";
 import { UI_STORE_KEY, useUiStore } from "./app/ui-store";
+import { commands } from "./bindings";
 import "./styles/index.css";
 
 // La ventana independiente del grafo carga sus bibliotecas solo cuando se abre.
@@ -30,11 +31,16 @@ window.addEventListener("storage", (event) => {
   if (event.key === UI_STORE_KEY) void useUiStore.persist.rehydrate();
 });
 
-function DocumentLanguage() {
+/**
+ * Idioma del documento y del motor: el motor escribe en él sus mensajes (avisos de cada paso,
+ * fallos de las fuentes). Es uno por proceso, así que lo comunica la ventana principal.
+ */
+function DocumentLanguage({ syncNative }: { syncNative: boolean }) {
   const language = useUiStore((s) => s.language);
   useEffect(() => {
     document.documentElement.lang = language;
-  }, [language]);
+    if (syncNative) void commands.setLanguage(language).catch(() => {});
+  }, [language, syncNative]);
   return null;
 }
 
@@ -45,7 +51,7 @@ const windowLabel = getCurrentWindow().label;
 createRoot(container).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <DocumentLanguage />
+      <DocumentLanguage syncNative={windowLabel === "main"} />
       <ThemeSync syncNative={windowLabel === "main"} />
       {windowLabel === "graph" ? (
         <Suspense fallback={null}>

@@ -39,9 +39,18 @@ const MIN_INTERVAL: Duration = Duration::from_secs(1);
 
 fn verdict(score: i64, reports: i64, whitelisted: bool) -> (Verdict, String) {
     if whitelisted {
-        return (Verdict::Benign, "en la lista blanca de AbuseIPDB".into());
+        return (
+            Verdict::Benign,
+            ghost_core::tr!(
+                "en la lista blanca de AbuseIPDB",
+                "on the AbuseIPDB allowlist"
+            ),
+        );
     }
-    let reason = format!("puntuación {score}/100 con {reports} informes en {MAX_AGE_DAYS} días");
+    let reason = ghost_core::tr!(
+        "puntuación {score}/100 con {reports} informes en {MAX_AGE_DAYS} días",
+        "score {score}/100 with {reports} reports in {MAX_AGE_DAYS} days"
+    );
     let verdict = if score >= 75 {
         Verdict::Malicious
     } else if score >= 25 {
@@ -104,9 +113,10 @@ pub async fn collect(
     cancel: &CancellationToken,
 ) -> Result<SourceOutcome, SourceError> {
     let Some(Indicator::Ip(ip)) = Indicator::from_entity(target) else {
-        return Err(SourceError::Unsupported(
-            "AbuseIPDB solo admite direcciones IP".into(),
-        ));
+        return Err(SourceError::Unsupported(ghost_core::tr!(
+            "AbuseIPDB solo admite direcciones IP",
+            "AbuseIPDB only supports IP addresses"
+        )));
     };
     let url = format!(
         "https://api.abuseipdb.com/api/v2/check?ipAddress={ip}&maxAgeInDays={MAX_AGE_DAYS}"

@@ -11,6 +11,7 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+ghost-core.workspace = true
 kamadak-exif.workspace = true
 zip.workspace = true
 quick-xml.workspace = true

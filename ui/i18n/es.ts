@@ -264,7 +264,7 @@ export const es = {
   "settings.general": "General",
   "settings.language": "Idioma de la interfaz",
   "settings.languageHint":
-    "Los nombres de las secciones se mantienen en inglés en todos los idiomas.",
+    "También cambia el idioma de los avisos y resultados de las fuentes en las consultas nuevas; lo ya guardado se queda como se registró. Los nombres de las secciones se mantienen en inglés.",
   "settings.language.es": "Español",
   "settings.language.en": "English",
   "settings.appearance": "Apariencia",

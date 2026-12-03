@@ -94,7 +94,14 @@ pub fn build_outcome(
         );
     };
     let Some(body) = body else {
-        obs.verdict(Verdict::NoReports, "OTX no conoce el indicador", 0);
+        obs.verdict(
+            Verdict::NoReports,
+            ghost_core::tr!(
+                "OTX no conoce el indicador",
+                "OTX does not know the indicator"
+            ),
+            0,
+        );
         return Ok(SourceOutcome {
             source: SOURCE,
             artifacts: vec![artifact],
@@ -172,7 +179,10 @@ pub fn build_outcome(
             format!("aparece en {count} pulsos de la comunidad"),
         )
     } else {
-        (Verdict::NoReports, "en ningún pulso".into())
+        (
+            Verdict::NoReports,
+            ghost_core::tr!("en ningún pulso", "in no pulse"),
+        )
     };
     obs.verdict(verdict, reason, 0);
     // Los veredictos de OTX tienen la credibilidad de los pulsos.
@@ -193,8 +203,12 @@ pub async fn collect(
     target: &EntityRef,
     cancel: &CancellationToken,
 ) -> Result<SourceOutcome, SourceError> {
-    let indicator = Indicator::from_entity(target)
-        .ok_or_else(|| SourceError::Unsupported("OTX no admite este tipo".into()))?;
+    let indicator = Indicator::from_entity(target).ok_or_else(|| {
+        SourceError::Unsupported(ghost_core::tr!(
+            "OTX no admite este tipo",
+            "OTX does not support this type"
+        ))
+    })?;
     let url = endpoint(&indicator);
     let spec = RequestSpec {
         min_interval: MIN_INTERVAL,

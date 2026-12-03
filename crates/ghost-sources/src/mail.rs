@@ -248,8 +248,7 @@ impl<'a> Builder<'a> {
             );
         }
         if records.len() > 1 {
-            self.outcome.notes.push(format!(
-                "{label}: hay {} registros; la norma exige uno solo, así que los receptores pueden ignorarlos todos.",
+            self.outcome.notes.push(ghost_core::tr!("{label}: hay {} registros; la norma exige uno solo, así que los receptores pueden ignorarlos todos.", "{label}: there are {} records; the standard requires exactly one, so receivers may ignore them all.",
                 records.len()
             ));
         }
@@ -383,16 +382,18 @@ pub async fn collect(
                 }
             }
             if spf.lookups > SPF_LOOKUP_LIMIT {
-                b.outcome.notes.push(format!(
+                b.outcome.notes.push(ghost_core::tr!(
                     "SPF: {} búsquedas DNS directas, por encima del límite de {SPF_LOOKUP_LIMIT}.",
+                    "SPF: {} direct DNS lookups, over the limit of {SPF_LOOKUP_LIMIT}.",
                     spf.lookups
                 ));
             }
             spf_records.push(spf);
         }
         if records.len() > 1 {
-            b.outcome.notes.push(format!(
+            b.outcome.notes.push(ghost_core::tr!(
                 "SPF: hay {} registros; la norma exige uno solo (resultado permerror).",
+                "SPF: there are {} records; the standard requires exactly one (permerror result).",
                 records.len()
             ));
         }
@@ -515,8 +516,7 @@ pub async fn collect_dkim(
             json!({ "present": false, "selectorsTried": selectors.len() }),
             artifact,
         );
-        b.outcome.notes.push(format!(
-            "Ninguno de los {} selectores habituales tiene clave DKIM; el dominio puede usar otros.",
+        b.outcome.notes.push(ghost_core::tr!("Ninguno de los {} selectores habituales tiene clave DKIM; el dominio puede usar otros.", "None of the {} common selectors has a DKIM key; the domain may use others.",
             selectors.len()
         ));
     }

@@ -56,3 +56,12 @@ pub fn app_info(app: AppHandle) -> Result<AppInfo, AppError> {
         updater_block,
     })
 }
+
+/// Idioma en que el motor escribe sus mensajes (avisos de cada paso, fallos de las fuentes,
+/// motivos de los veredictos). La interfaz lo indica al arrancar y cada vez que cambia.
+#[tauri::command]
+#[specta::specta]
+pub fn set_language(language: ghost_core::lang::Lang) {
+    tracing::info!(?language, "idioma de los mensajes del motor");
+    ghost_core::lang::set(language);
+}

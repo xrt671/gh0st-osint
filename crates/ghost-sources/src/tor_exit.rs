@@ -78,9 +78,10 @@ pub async fn collect(
     cancel: &CancellationToken,
 ) -> Result<SourceOutcome, SourceError> {
     let Some(Indicator::Ip(ip)) = Indicator::from_entity(target) else {
-        return Err(SourceError::Unsupported(
-            "la lista de Tor solo admite direcciones IP".into(),
-        ));
+        return Err(SourceError::Unsupported(ghost_core::tr!(
+            "la lista de Tor solo admite direcciones IP",
+            "the Tor list only supports IP addresses"
+        )));
     };
     let spec = RequestSpec {
         accept: "text/plain",

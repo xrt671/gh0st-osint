@@ -85,8 +85,9 @@ pub async fn collect(
     };
     for record in answer.records.iter().take(MAX_NAMES) {
         let Ok(host) = EntityRef::domain(&record.value) else {
-            outcome.notes.push(format!(
+            outcome.notes.push(ghost_core::tr!(
                 "Nombre inverso no válido como dominio: «{}».",
+                "Reverse name is not a valid domain: “{}”.",
                 crate::excerpt(&record.value, 80)
             ));
             continue;
@@ -96,8 +97,9 @@ pub async fn collect(
             Ok(forward) => Some(forward),
             Err(NetError::Cancelled) => return Err(SourceError::Net(NetError::Cancelled)),
             Err(error) => {
-                outcome.warnings.push(format!(
+                outcome.warnings.push(ghost_core::tr!(
                     "No se pudo confirmar {}: {error}",
+                    "Could not confirm {}: {error}",
                     host.canonical()
                 ));
                 None
@@ -143,8 +145,9 @@ pub async fn collect(
                     artifact: Some(index),
                 });
             } else {
-                outcome.notes.push(format!(
+                outcome.notes.push(ghost_core::tr!(
                     "{} no resuelve de vuelta a {ip}: el nombre inverso no está confirmado.",
+                    "{} does not resolve back to {ip}: the reverse name is not confirmed.",
                     forward.query_name
                 ));
             }

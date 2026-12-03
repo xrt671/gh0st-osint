@@ -39,18 +39,49 @@ use std::net::IpAddr;
 
 use ghost_net::NetError;
 
-#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SourceError {
-    #[error(transparent)]
-    Net(#[from] NetError),
-    /// La fuente no cubre este objetivo (p. ej. TLD sin servicio RDAP).
-    #[error("{0}")]
+    Net(NetError),
+    /// La fuente no cubre este objetivo (p. ej. TLD sin servicio RDAP). Ya en el idioma de la
+    /// interfaz.
     Unsupported(String),
-    #[error("respuesta inesperada de la fuente: {0}")]
+    /// Detalle técnico de una respuesta que no se pudo interpretar.
     Parse(String),
     /// Todas las consultas de la fuente fallaron; se incluye el primer error.
-    #[error("todas las consultas fallaron: {0}")]
     AllFailed(String),
+}
+
+impl From<NetError> for SourceError {
+    fn from(error: NetError) -> Self {
+        Self::Net(error)
+    }
+}
+
+/// Mensaje en el idioma de la interfaz (`ghost_core::lang`).
+impl std::fmt::Display for SourceError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Net(e) => e.fmt(f),
+            Self::Unsupported(e) => f.write_str(e),
+            Self::Parse(e) => f.write_str(&ghost_core::tr!(
+                "respuesta inesperada de la fuente: {e}",
+                "unexpected response from the source: {e}"
+            )),
+            Self::AllFailed(e) => f.write_str(&ghost_core::tr!(
+                "todas las consultas fallaron: {e}",
+                "all queries failed: {e}"
+            )),
+        }
+    }
+}
+
+impl std::error::Error for SourceError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::Net(e) => e.source(),
+            _ => None,
+        }
+    }
 }
 
 impl SourceError {

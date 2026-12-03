@@ -80,8 +80,18 @@ pub fn build_outcome(
     let mut obs = Observations::new(target, &artifact.fetched_at, METHOD);
     let mut notes = Vec::new();
     let Some(body) = body else {
-        obs.verdict(Verdict::NoReports, "VirusTotal no conoce el indicador", 0);
-        notes.push("VirusTotal no tiene datos de este indicador.".into());
+        obs.verdict(
+            Verdict::NoReports,
+            ghost_core::tr!(
+                "VirusTotal no conoce el indicador",
+                "VirusTotal does not know the indicator"
+            ),
+            0,
+        );
+        notes.push(ghost_core::tr!(
+            "VirusTotal no tiene datos de este indicador.",
+            "VirusTotal has no data for this indicator."
+        ));
         return Ok(SourceOutcome {
             source: SOURCE,
             artifacts: vec![artifact],
@@ -151,8 +161,15 @@ pub fn build_outcome(
         };
         obs.verdict(v, reason, 0);
     } else {
-        obs.verdict(Verdict::NoReports, "sin análisis de motores", 0);
-        notes.push("VirusTotal conoce el indicador pero no tiene análisis de motores.".into());
+        obs.verdict(
+            Verdict::NoReports,
+            ghost_core::tr!("sin análisis de motores", "no engine analysis"),
+            0,
+        );
+        notes.push(ghost_core::tr!(
+            "VirusTotal conoce el indicador pero no tiene análisis de motores.",
+            "VirusTotal knows the indicator but has no engine analysis."
+        ));
     }
 
     if let Some(reputation) = int(&attributes["reputation"]) {
@@ -240,8 +257,12 @@ pub async fn collect(
     api_key: &str,
     cancel: &CancellationToken,
 ) -> Result<SourceOutcome, SourceError> {
-    let indicator = Indicator::from_entity(target)
-        .ok_or_else(|| SourceError::Unsupported("VirusTotal no admite este tipo".into()))?;
+    let indicator = Indicator::from_entity(target).ok_or_else(|| {
+        SourceError::Unsupported(ghost_core::tr!(
+            "VirusTotal no admite este tipo",
+            "VirusTotal does not support this type"
+        ))
+    })?;
     let url = endpoint(&indicator);
     let headers = [("x-apikey", api_key)];
     let spec = RequestSpec {

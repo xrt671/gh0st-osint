@@ -302,7 +302,10 @@ pub fn outcome(report: &Report, file_name: &str, observed_at: &str) -> SourceOut
         } else if matches!(finding.kind, FindingKind::NetworkPath)
             && let Some(host) = &finding.detail
         {
-            notes.push(format!("Servidor interno sin dominio público: {host}"));
+            notes.push(ghost_core::tr!(
+                "Servidor interno sin dominio público: {host}",
+                "Internal server without a public domain: {host}"
+            ));
         }
     }
 

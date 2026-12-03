@@ -94,7 +94,10 @@ impl Engine {
                                         match db {
                                             Some(db) => db.lookup(ip, &ghost_net::now()),
                                             None => Err(ghost_sources::SourceError::Unsupported(
-                                                "sin base de geolocalización".into(),
+                                                ghost_core::tr!(
+                                                    "sin base de geolocalización",
+                                                    "no geolocation database"
+                                                ),
                                             )),
                                         }
                                     };

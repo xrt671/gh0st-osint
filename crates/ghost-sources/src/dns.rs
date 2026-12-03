@@ -116,8 +116,9 @@ pub fn build_outcome(
             let object = match object {
                 Ok(object) => object,
                 Err(error) => {
-                    outcome.warnings.push(format!(
+                    outcome.warnings.push(ghost_core::tr!(
                         "{}: valor descartado «{}» ({error})",
+                        "{}: discarded value “{}” ({error})",
                         kind.as_str(),
                         crate::excerpt(&record.value, 80)
                     ));
@@ -151,9 +152,10 @@ pub fn build_outcome(
         return Err(SourceError::AllFailed(error));
     }
     if nxdomain {
-        outcome
-            .warnings
-            .push("El dominio no existe en DNS (NXDOMAIN).".into());
+        outcome.warnings.push(ghost_core::tr!(
+            "El dominio no existe en DNS (NXDOMAIN).",
+            "The domain does not exist in DNS (NXDOMAIN)."
+        ));
     }
     Ok(outcome)
 }

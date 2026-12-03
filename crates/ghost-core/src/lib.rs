@@ -8,6 +8,7 @@ pub mod custom_source;
 pub mod entity;
 pub mod investigation;
 pub mod ip;
+pub mod lang;
 pub mod opsec;
 pub mod provenance;
 pub mod settings;

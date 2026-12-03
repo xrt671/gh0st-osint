@@ -285,8 +285,9 @@ pub async fn collect(
     let url = format!("{BASE}/{lei}");
     let fetched = match net.fetch(&spec(&url), cancel).await {
         Err(NetError::Http { status: 404 }) => {
-            return Err(SourceError::Unsupported(format!(
-                "GLEIF no tiene el LEI {lei}"
+            return Err(SourceError::Unsupported(ghost_core::tr!(
+                "GLEIF no tiene el LEI {lei}",
+                "GLEIF does not have LEI {lei}"
             )));
         }
         other => other?,
@@ -303,26 +304,38 @@ pub async fn collect(
         Ok(Some(fetched)) => {
             match parse_single(&fetched.body) {
                 Ok(parent) => collected.parent = Some(parent),
-                Err(error) => warnings.push(format!("matriz directa: {error}")),
+                Err(error) => warnings.push(ghost_core::tr!(
+                    "matriz directa: {error}",
+                    "direct parent: {error}"
+                )),
             }
             artifacts.push(artifact(&parent_url, fetched));
         }
         Ok(None) => {}
         Err(NetError::Cancelled) => return Err(NetError::Cancelled.into()),
-        Err(error) => warnings.push(format!("matriz directa: {error}")),
+        Err(error) => warnings.push(ghost_core::tr!(
+            "matriz directa: {error}",
+            "direct parent: {error}"
+        )),
     }
     let ultimate_url = format!("{BASE}/{lei}/ultimate-parent");
     match optional(net, &ultimate_url, cancel).await {
         Ok(Some(fetched)) => {
             match parse_single(&fetched.body) {
                 Ok(parent) => collected.ultimate_parent = Some(parent),
-                Err(error) => warnings.push(format!("matriz última: {error}")),
+                Err(error) => warnings.push(ghost_core::tr!(
+                    "matriz última: {error}",
+                    "ultimate parent: {error}"
+                )),
             }
             artifacts.push(artifact(&ultimate_url, fetched));
         }
         Ok(None) => {}
         Err(NetError::Cancelled) => return Err(NetError::Cancelled.into()),
-        Err(error) => warnings.push(format!("matriz última: {error}")),
+        Err(error) => warnings.push(ghost_core::tr!(
+            "matriz última: {error}",
+            "ultimate parent: {error}"
+        )),
     }
     let children_url = format!("{BASE}/{lei}/direct-children?page%5Bsize%5D={MAX_CHILDREN}");
     match optional(net, &children_url, cancel).await {
@@ -332,13 +345,19 @@ pub async fn collect(
                     collected.children = children;
                     collected.children_total = total;
                 }
-                Err(error) => warnings.push(format!("filiales: {error}")),
+                Err(error) => warnings.push(ghost_core::tr!(
+                    "filiales: {error}",
+                    "subsidiaries: {error}"
+                )),
             }
             artifacts.push(artifact(&children_url, fetched));
         }
         Ok(None) => {}
         Err(NetError::Cancelled) => return Err(NetError::Cancelled.into()),
-        Err(error) => warnings.push(format!("filiales: {error}")),
+        Err(error) => warnings.push(ghost_core::tr!(
+            "filiales: {error}",
+            "subsidiaries: {error}"
+        )),
     }
 
     let mut outcome = build_outcome(&collected, &ghost_net::now());
@@ -462,14 +481,15 @@ pub fn build_outcome(collected: &Collected, observed_at: &str) -> SourceOutcome 
         }
     }
     if collected.children_total > collected.children.len() as u64 {
-        warnings.push(format!(
+        warnings.push(ghost_core::tr!(
             "{} filiales directas; solo se han descargado las {} primeras",
+            "{} direct subsidiaries; only the first {} were downloaded",
             collected.children_total,
             collected.children.len()
         ));
     }
     if collected.parent.is_none() {
-        notes.push("GLEIF no declara matriz directa (puede ser la cabecera del grupo o una excepción de declaración).".into());
+        notes.push(ghost_core::tr!("GLEIF no declara matriz directa (puede ser la cabecera del grupo o una excepción de declaración).", "GLEIF declares no direct parent (it may be the head of the group or a reporting exception)."));
     }
     SourceOutcome {
         source: SOURCE,

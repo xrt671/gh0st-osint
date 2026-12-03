@@ -252,7 +252,8 @@ export const en: Messages = {
   "settings.title": "Settings",
   "settings.general": "General",
   "settings.language": "Interface language",
-  "settings.languageHint": "Section names stay in English in every language.",
+  "settings.languageHint":
+    "Source notices and results in new queries follow it too; what is already stored stays as it was recorded. Section names stay in English.",
   "settings.language.es": "Español",
   "settings.language.en": "English",
   "settings.appearance": "Appearance",

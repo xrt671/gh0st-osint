@@ -49,7 +49,14 @@ pub fn build_outcome(
     let mut obs = Observations::new(target, &artifact.fetched_at, METHOD);
     let Some(body) = body else {
         obs.literal(NOISE, "false", json!({}), 0);
-        obs.verdict(Verdict::NoReports, "GreyNoise no la ha visto escaneando", 0);
+        obs.verdict(
+            Verdict::NoReports,
+            ghost_core::tr!(
+                "GreyNoise no la ha visto escaneando",
+                "GreyNoise has not seen it scanning"
+            ),
+            0,
+        );
         return Ok(outcome(obs, artifact));
     };
     let json = threat::parse_json(body, "GreyNoise")?;
@@ -91,7 +98,11 @@ pub fn build_outcome(
         ),
         _ => (
             Verdict::NoReports,
-            "GreyNoise no la ha visto escaneando".to_owned(),
+            ghost_core::tr!(
+                "GreyNoise no la ha visto escaneando",
+                "GreyNoise has not seen it scanning"
+            )
+            .to_owned(),
         ),
     };
     obs.verdict(verdict, reason, 0);
@@ -116,14 +127,16 @@ pub async fn collect(
     let ip = match Indicator::from_entity(target) {
         Some(Indicator::Ip(ip)) if ip.is_ipv4() => ip,
         Some(Indicator::Ip(_)) => {
-            return Err(SourceError::Unsupported(
-                "GreyNoise Community solo admite IPv4".into(),
-            ));
+            return Err(SourceError::Unsupported(ghost_core::tr!(
+                "GreyNoise Community solo admite IPv4",
+                "GreyNoise Community only supports IPv4"
+            )));
         }
         _ => {
-            return Err(SourceError::Unsupported(
-                "GreyNoise solo admite direcciones IP".into(),
-            ));
+            return Err(SourceError::Unsupported(ghost_core::tr!(
+                "GreyNoise solo admite direcciones IP",
+                "GreyNoise only supports IP addresses"
+            )));
         }
     };
     let url = format!("https://api.greynoise.io/v3/community/{ip}");

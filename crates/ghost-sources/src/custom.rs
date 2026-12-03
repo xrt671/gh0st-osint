@@ -99,24 +99,29 @@ pub fn build_url(
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b".:-_".contains(&b))
     {
-        return Err(SourceError::Unsupported(
-            "el indicador tiene caracteres no admitidos en una URL".into(),
-        ));
+        return Err(SourceError::Unsupported(ghost_core::tr!(
+            "el indicador tiene caracteres no admitidos en una URL",
+            "the indicator has characters not allowed in a URL"
+        )));
     }
     let raw = source
         .url_template
         .replace(INDICATOR_PLACEHOLDER, &value)
         .replace(KIND_PLACEHOLDER, indicator.kind());
-    let url = url::Url::parse(&raw)
-        .map_err(|e| SourceError::Unsupported(format!("URL no válida: {e}")))?;
+    let url = url::Url::parse(&raw).map_err(|e| {
+        SourceError::Unsupported(ghost_core::tr!("URL no válida: {e}", "invalid URL: {e}"))
+    })?;
     if url.scheme() != "https" {
-        return Err(SourceError::Unsupported(
-            "solo se admiten URLs https".into(),
-        ));
+        return Err(SourceError::Unsupported(ghost_core::tr!(
+            "solo se admiten URLs https",
+            "only https URLs are allowed"
+        )));
     }
     match &source.auth {
         CustomAuth::Query { param } => {
-            let key = key.ok_or_else(|| SourceError::Unsupported("falta la clave".into()))?;
+            let key = key.ok_or_else(|| {
+                SourceError::Unsupported(ghost_core::tr!("falta la clave", "the key is missing"))
+            })?;
             let mut request = url.clone();
             request.query_pairs_mut().append_pair(param, key);
             let mut summary = url;
@@ -203,17 +208,19 @@ pub fn build_outcome(
                                 );
                             }
                         }
-                        _ => notes.push(format!(
+                        _ => notes.push(ghost_core::tr!(
                             "el campo «{}» ({}) no está en la respuesta",
-                            field.label, field.pointer
+                            "the field “{}” ({}) is not in the response",
+                            field.label,
+                            field.pointer
                         )),
                     }
                 }
             }
-            Err(_) => warnings.push(
-                "la respuesta no es JSON: no se extrajeron campos (se guarda como evidencia)"
-                    .into(),
-            ),
+            Err(_) => warnings.push(ghost_core::tr!(
+                "la respuesta no es JSON: no se extrajeron campos (se guarda como evidencia)",
+                "the response is not JSON: no fields were extracted (it is kept as evidence)"
+            )),
         }
     }
     SourceOutcome {
@@ -233,15 +240,23 @@ pub async fn collect(
     key: Option<&str>,
     cancel: &CancellationToken,
 ) -> Result<SourceOutcome, SourceError> {
-    let indicator = Indicator::from_entity(target)
-        .ok_or_else(|| SourceError::Unsupported("tipo de indicador no admitido".into()))?;
+    let indicator = Indicator::from_entity(target).ok_or_else(|| {
+        SourceError::Unsupported(ghost_core::tr!(
+            "tipo de indicador no admitido",
+            "unsupported indicator type"
+        ))
+    })?;
     if !source.supports(indicator_kind(&indicator)) {
-        return Err(SourceError::Unsupported(
-            "la fuente no admite este tipo de indicador".into(),
-        ));
+        return Err(SourceError::Unsupported(ghost_core::tr!(
+            "la fuente no admite este tipo de indicador",
+            "the source does not support this indicator type"
+        )));
     }
     if source.auth.needs_key() && key.is_none() {
-        return Err(SourceError::Unsupported("falta la clave de API".into()));
+        return Err(SourceError::Unsupported(ghost_core::tr!(
+            "falta la clave de API",
+            "the API key is missing"
+        )));
     }
     let (url, summary) = build_url(source, &indicator, key)?;
     let bearer = key.map(|k| format!("Bearer {k}"));

@@ -311,8 +311,7 @@ pub fn analyze(bytes: &[u8], size: u64, hashes: Hashes, limits: &Limits) -> Repo
     let format = detect(bytes);
     let mut out = Collector::new(*limits);
     if size > limits.max_parse_bytes || bytes.len() as u64 > limits.max_parse_bytes {
-        out.warn(format!(
-            "archivo de {size} bytes: supera el máximo analizable ({} bytes); solo se calculan sus hashes",
+        out.warn(ghost_core::tr!("archivo de {size} bytes: supera el máximo analizable ({} bytes); solo se calculan sus hashes", "{size}-byte file: over the maximum that can be analyzed ({} bytes); only its hashes are computed",
             limits.max_parse_bytes
         ));
     } else {
@@ -376,7 +375,10 @@ fn guarded(out: &mut Collector, name: &str, parse: impl FnOnce(&mut Collector)) 
     }));
     match result {
         Ok(done) => out.merge(done),
-        Err(_) => out.warn(format!("{name}: el analizador falló con este archivo")),
+        Err(_) => out.warn(ghost_core::tr!(
+            "{name}: el analizador falló con este archivo",
+            "{name}: the parser failed on this file"
+        )),
     }
 }
 
@@ -477,8 +479,9 @@ impl Collector {
         if self.fields.len() >= self.limits.max_fields {
             if !self.fields_dropped {
                 self.fields_dropped = true;
-                self.warn(format!(
+                self.warn(ghost_core::tr!(
                     "demasiados campos: solo se conservan los {} primeros",
+                    "too many fields: only the first {} are kept",
                     self.limits.max_fields
                 ));
             }
@@ -519,7 +522,10 @@ impl Collector {
             return None;
         }
         if out.len() as u64 > cap {
-            self.warn("flujo comprimido demasiado grande: se ignora");
+            self.warn(ghost_core::tr!(
+                "flujo comprimido demasiado grande: se ignora",
+                "compressed stream too large: ignored"
+            ));
             return None;
         }
         self.inflated += out.len() as u64;

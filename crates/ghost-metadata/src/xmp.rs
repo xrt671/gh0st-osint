@@ -82,7 +82,10 @@ pub(crate) fn parse(packet: &[u8], segment_name: &str, out: &mut Collector) {
         Item::Open { .. } => {}
     });
     if let Err(error) = result {
-        out.warn(format!("XMP mal formado: {error}"));
+        out.warn(ghost_core::tr!(
+            "XMP mal formado: {error}",
+            "malformed XMP: {error}"
+        ));
     }
     for (name, value) in found {
         out.field(segment, format!("xmp.{name}"), &value, role(&name));

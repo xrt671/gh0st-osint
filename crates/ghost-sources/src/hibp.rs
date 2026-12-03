@@ -159,7 +159,10 @@ pub fn build_outcome(
         }
     }
     if breaches.iter().any(|b| b.is_fabricated == Some(true)) {
-        notes.push("Alguna filtración está marcada por HIBP como probablemente fabricada.".into());
+        notes.push(ghost_core::tr!(
+            "Alguna filtración está marcada por HIBP como probablemente fabricada.",
+            "HIBP marks some breach as probably fabricated."
+        ));
     }
     Ok(SourceOutcome {
         source: SOURCE,
@@ -192,14 +195,16 @@ pub async fn collect_breaches(
         // 404 = la dirección no aparece en ninguna filtración.
         Err(NetError::Http { status: 404 }) => (None, ghost_net::now()),
         Err(NetError::Http { status: 401 }) => {
-            return Err(SourceError::Unsupported(
-                "HIBP rechazó la clave de API (401): revísala en Settings".into(),
-            ));
+            return Err(SourceError::Unsupported(ghost_core::tr!(
+                "HIBP rechazó la clave de API (401): revísala en Settings",
+                "HIBP rejected the API key (401): check it in Settings"
+            )));
         }
         Err(NetError::Http { status: 403 }) => {
-            return Err(SourceError::Unsupported(
-                "HIBP denegó la consulta (403): la clave no tiene acceso a esta API".into(),
-            ));
+            return Err(SourceError::Unsupported(ghost_core::tr!(
+                "HIBP denegó la consulta (403): la clave no tiene acceso a esta API",
+                "HIBP denied the query (403): the key has no access to this API"
+            )));
         }
         Err(error) => return Err(error.into()),
     };

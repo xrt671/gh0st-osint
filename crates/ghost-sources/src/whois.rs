@@ -33,8 +33,12 @@ pub async fn collect(
     domain: &EntityRef,
     cancel: &CancellationToken,
 ) -> Result<SourceOutcome, SourceError> {
-    let registrable = registrable_domain(domain.canonical())
-        .ok_or_else(|| SourceError::Unsupported("sin dominio registrable".into()))?;
+    let registrable = registrable_domain(domain.canonical()).ok_or_else(|| {
+        SourceError::Unsupported(ghost_core::tr!(
+            "sin dominio registrable",
+            "no registrable domain"
+        ))
+    })?;
     let tld = registrable
         .rsplit('.')
         .next()
@@ -43,7 +47,10 @@ pub async fn collect(
 
     let referral = net.whois(IANA_WHOIS, &tld, cancel).await?;
     let server = referral_server(&referral.text).ok_or_else(|| {
-        SourceError::Unsupported(format!("IANA no indica servidor WHOIS para .{tld}"))
+        SourceError::Unsupported(ghost_core::tr!(
+            "IANA no indica servidor WHOIS para .{tld}",
+            "IANA lists no WHOIS server for .{tld}"
+        ))
     })?;
     let response = net.whois(&server, &registrable, cancel).await?;
 

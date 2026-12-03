@@ -9,6 +9,7 @@
     "core:default",
     "allow-app-info",
     "allow-set-appearance",
+    "allow-set-language",
     "allow-check-for-update",
     "allow-install-update",
     "allow-open-view-window",

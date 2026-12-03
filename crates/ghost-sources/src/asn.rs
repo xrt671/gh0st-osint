@@ -138,8 +138,9 @@ pub async fn collect_cymru(
     // Sin respuesta no significa «no anunciada»: el DNS de Cymru falla a veces (SERVFAIL).
     // Se devuelve error para que el motor pruebe la alternativa, que sí distingue ambos casos.
     let Some(origin) = origin else {
-        return Err(SourceError::Unsupported(format!(
+        return Err(SourceError::Unsupported(ghost_core::tr!(
             "Team Cymru no devolvió datos (respuesta DNS {})",
+            "Team Cymru returned no data (DNS answer {})",
             origin_answer.response_code
         )));
     };

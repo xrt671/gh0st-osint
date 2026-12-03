@@ -118,32 +118,31 @@ impl Inventory {
         let mut warnings = Vec::new();
         let mut notes = Vec::new();
         if self.over_limit > 0 {
-            warnings.push(format!(
-                "Resultados truncados: {} certificados no registrados por superar el máximo de {MAX_CERTIFICATES}.",
+            warnings.push(ghost_core::tr!("Resultados truncados: {} certificados no registrados por superar el máximo de {MAX_CERTIFICATES}.", "Truncated results: {} certificates not recorded because they exceed the maximum of {MAX_CERTIFICATES}.",
                 self.over_limit
             ));
         }
         if self.unparsable > 0 {
-            warnings.push(format!(
+            warnings.push(ghost_core::tr!(
                 "{} certificados no se pudieron leer y se han ignorado.",
+                "{} certificates could not be read and were ignored.",
                 self.unparsable
             ));
         }
         if self.hash_mismatch > 0 {
-            warnings.push(format!(
-                "{} certificados no coincidían con la huella indicada por la fuente y se han descartado.",
+            warnings.push(ghost_core::tr!("{} certificados no coincidían con la huella indicada por la fuente y se han descartado.", "{} certificates did not match the fingerprint given by the source and were discarded.",
                 self.hash_mismatch
             ));
         }
         if self.discarded.invalid > 0 {
-            notes.push(format!(
-                "{} nombres de los certificados no son dominios públicos válidos (nombres internos, sufijos públicos…) y no se han enlazado.",
+            notes.push(ghost_core::tr!("{} nombres de los certificados no son dominios públicos válidos (nombres internos, sufijos públicos…) y no se han enlazado.", "{} certificate names are not valid public domains (internal names, public suffixes…) and were not linked.",
                 self.discarded.invalid
             ));
         }
         if self.discarded.over_limit > 0 {
-            notes.push(format!(
+            notes.push(ghost_core::tr!(
                 "{} nombres no enlazados por superar el máximo de {} por certificado.",
+                "{} names not linked because they exceed the maximum of {} per certificate.",
                 self.discarded.over_limit,
                 x509::MAX_SAN
             ));
@@ -225,8 +224,9 @@ pub async fn collect_certspotter(
         let fetched = match net.fetch(&spec, cancel).await {
             // Si falla una página posterior, se conserva lo obtenido y se avisa.
             Err(error) if page > 0 && !matches!(error, NetError::Cancelled) => {
-                warnings.push(format!(
+                warnings.push(ghost_core::tr!(
                     "Resultados incompletos: la página {} de CertSpotter falló ({error}).",
+                    "Incomplete results: CertSpotter page {} failed ({error}).",
                     page + 1
                 ));
                 break;
@@ -251,8 +251,9 @@ pub async fn collect_certspotter(
             None => break,
         }
         if page + 1 == CERTSPOTTER_MAX_PAGES {
-            warnings.push(format!(
-                "Se consultaron solo las primeras {CERTSPOTTER_MAX_PAGES} páginas de CertSpotter."
+            warnings.push(ghost_core::tr!(
+                "Se consultaron solo las primeras {CERTSPOTTER_MAX_PAGES} páginas de CertSpotter.",
+                "Only the first {CERTSPOTTER_MAX_PAGES} CertSpotter pages were queried."
             ));
         }
     }
@@ -369,20 +370,26 @@ pub async fn collect_crtsh(
     let attempted = ids.len().min(CRTSH_MAX_DOWNLOADS);
     if attempted > 0 && failed == attempted {
         return Err(SourceError::AllFailed(match first_error {
-            Some(error) => format!("ningún certificado de crt.sh se pudo descargar ({error})"),
-            None => "ningún certificado de crt.sh se pudo leer".into(),
+            Some(error) => ghost_core::tr!(
+                "ningún certificado de crt.sh se pudo descargar ({error})",
+                "no crt.sh certificate could be downloaded ({error})"
+            ),
+            None => ghost_core::tr!(
+                "ningún certificado de crt.sh se pudo leer",
+                "no crt.sh certificate could be read"
+            ),
         }));
     }
     let mut outcome = inventory.into_outcome(CRTSH, artifacts);
     if ids.len() > CRTSH_MAX_DOWNLOADS {
-        outcome.warnings.push(format!(
-            "crt.sh lista {} certificados vigentes; solo se descargaron los {CRTSH_MAX_DOWNLOADS} más recientes.",
+        outcome.warnings.push(ghost_core::tr!("crt.sh lista {} certificados vigentes; solo se descargaron los {CRTSH_MAX_DOWNLOADS} más recientes.", "crt.sh lists {} current certificates; only the {CRTSH_MAX_DOWNLOADS} most recent were downloaded.",
             ids.len()
         ));
     }
     if failed > 0 {
-        outcome.warnings.push(format!(
-            "{failed} certificados de crt.sh no se pudieron descargar."
+        outcome.warnings.push(ghost_core::tr!(
+            "{failed} certificados de crt.sh no se pudieron descargar.",
+            "{failed} crt.sh certificates could not be downloaded."
         ));
     }
     Ok(outcome)

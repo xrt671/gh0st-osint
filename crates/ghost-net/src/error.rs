@@ -1,25 +1,49 @@
 /// Fallo de red. Los mensajes no incluyen credenciales del proxy.
-#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum NetError {
-    #[error("operación cancelada")]
     Cancelled,
-    #[error("tiempo de espera agotado")]
     Timeout,
-    #[error("no se pudo conectar: {0}")]
     Connect(String),
-    #[error("el servicio respondió con HTTP {status}")]
     Http { status: u16 },
-    #[error("la respuesta supera el límite de {limit} bytes")]
     TooLarge { limit: usize },
-    #[error("respuesta no válida: {0}")]
     InvalidResponse(String),
-    #[error("configuración de red no válida: {0}")]
     Config(String),
-    #[error("{0} no puede usarse a través del proxy configurado; no se ha enviado la consulta")]
     ProxyUnsupported(&'static str),
-    #[error("error de red: {0}")]
     Other(String),
 }
+
+/// Mensaje en el idioma de la interfaz (`ghost_core::lang`).
+impl std::fmt::Display for NetError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        use ghost_core::tr;
+        let text = match self {
+            Self::Cancelled => tr!("operación cancelada", "operation cancelled"),
+            Self::Timeout => tr!("tiempo de espera agotado", "timed out"),
+            Self::Connect(e) => tr!("no se pudo conectar: {e}", "could not connect: {e}"),
+            Self::Http { status } => tr!(
+                "el servicio respondió con HTTP {status}",
+                "the service answered HTTP {status}"
+            ),
+            Self::TooLarge { limit } => tr!(
+                "la respuesta supera el límite de {limit} bytes",
+                "the response exceeds the {limit}-byte limit"
+            ),
+            Self::InvalidResponse(e) => tr!("respuesta no válida: {e}", "invalid response: {e}"),
+            Self::Config(e) => tr!(
+                "configuración de red no válida: {e}",
+                "invalid network settings: {e}"
+            ),
+            Self::ProxyUnsupported(what) => tr!(
+                "{what} no puede usarse a través del proxy configurado; no se ha enviado la consulta",
+                "{what} cannot be used through the configured proxy; the query was not sent"
+            ),
+            Self::Other(e) => tr!("error de red: {e}", "network error: {e}"),
+        };
+        f.write_str(&text)
+    }
+}
+
+impl std::error::Error for NetError {}
 
 impl NetError {
     /// Código estable para la interfaz.

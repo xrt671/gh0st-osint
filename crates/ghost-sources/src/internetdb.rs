@@ -53,7 +53,10 @@ pub fn build_outcome(
     let mut obs = Observations::new(target, &artifact.fetched_at, METHOD);
     let mut notes = Vec::new();
     let Some(body) = body else {
-        notes.push("Shodan no tiene datos de esta IP.".into());
+        notes.push(ghost_core::tr!(
+            "Shodan no tiene datos de esta IP.",
+            "Shodan has no data for this IP."
+        ));
         return Ok(SourceOutcome {
             source: SOURCE,
             artifacts: vec![artifact],
@@ -90,8 +93,9 @@ pub fn build_outcome(
         );
     }
     if vulns.len() > MAX_VULNS {
-        notes.push(format!(
+        notes.push(ghost_core::tr!(
             "Shodan asocia {} vulnerabilidades; se guardan las {MAX_VULNS} primeras.",
+            "Shodan lists {} vulnerabilities; the first {MAX_VULNS} are kept.",
             vulns.len()
         ));
     }
@@ -125,9 +129,10 @@ pub async fn collect(
     cancel: &CancellationToken,
 ) -> Result<SourceOutcome, SourceError> {
     let Some(Indicator::Ip(ip)) = Indicator::from_entity(target) else {
-        return Err(SourceError::Unsupported(
-            "InternetDB solo admite direcciones IP".into(),
-        ));
+        return Err(SourceError::Unsupported(ghost_core::tr!(
+            "InternetDB solo admite direcciones IP",
+            "InternetDB only supports IP addresses"
+        )));
     };
     let url = format!("https://internetdb.shodan.io/{ip}");
     let spec = RequestSpec {

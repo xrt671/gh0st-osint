@@ -72,13 +72,19 @@ pub async fn collect(
     domain: &EntityRef,
     cancel: &CancellationToken,
 ) -> Result<SourceOutcome, SourceError> {
-    let registrable = registrable_domain(domain.canonical())
-        .ok_or_else(|| SourceError::Unsupported("sin dominio registrable".into()))?;
+    let registrable = registrable_domain(domain.canonical()).ok_or_else(|| {
+        SourceError::Unsupported(ghost_core::tr!(
+            "sin dominio registrable",
+            "no registrable domain"
+        ))
+    })?;
     let tld = registrable.rsplit('.').next().unwrap_or_default();
-    let base = bootstrap(net, cancel)
-        .await?
-        .base_for(tld)
-        .ok_or_else(|| SourceError::Unsupported(format!("el registro de .{tld} no ofrece RDAP")))?;
+    let base = bootstrap(net, cancel).await?.base_for(tld).ok_or_else(|| {
+        SourceError::Unsupported(ghost_core::tr!(
+            "el registro de .{tld} no ofrece RDAP",
+            "the .{tld} registry does not offer RDAP"
+        ))
+    })?;
 
     let url = format!("{}/domain/{registrable}", base.trim_end_matches('/'));
     let spec = RequestSpec {
@@ -89,8 +95,9 @@ pub async fn collect(
     };
     let fetched = match net.fetch(&spec, cancel).await {
         Err(NetError::Http { status: 404 }) => {
-            return Err(SourceError::Unsupported(format!(
-                "el registro no tiene datos de {registrable} (HTTP 404)"
+            return Err(SourceError::Unsupported(ghost_core::tr!(
+                "el registro no tiene datos de {registrable} (HTTP 404)",
+                "the registry has no data for {registrable} (HTTP 404)"
             )));
         }
         other => other?,
@@ -104,8 +111,9 @@ pub async fn collect(
         body: fetched.body,
     });
     if registrable != domain.canonical() {
-        outcome.warnings.push(format!(
-            "Los datos de registro corresponden al dominio registrable {registrable}."
+        outcome.warnings.push(ghost_core::tr!(
+            "Los datos de registro corresponden al dominio registrable {registrable}.",
+            "The registration data belongs to the registrable domain {registrable}."
         ));
     }
     Ok(outcome)

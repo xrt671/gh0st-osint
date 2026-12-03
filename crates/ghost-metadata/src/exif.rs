@@ -50,7 +50,10 @@ pub(crate) fn extract(bytes: &[u8], out: &mut Collector) {
         // Sin EXIF no es un error: muchas imágenes no lo llevan.
         Err(exif::Error::NotFound(_)) => return,
         Err(error) => {
-            out.warn(format!("EXIF ilegible: {error}"));
+            out.warn(ghost_core::tr!(
+                "EXIF ilegible: {error}",
+                "unreadable EXIF: {error}"
+            ));
             return;
         }
     };

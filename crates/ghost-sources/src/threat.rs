@@ -281,14 +281,17 @@ pub(crate) async fn request(
         Err(NetError::Http { status: 404 }) => Ok(Response::NotFound {
             fetched_at: ghost_net::now(),
         }),
-        Err(NetError::Http { status: 401 }) => Err(SourceError::Unsupported(format!(
-            "{service} rechazó la clave de API (401): revísala en Ajustes"
+        Err(NetError::Http { status: 401 }) => Err(SourceError::Unsupported(ghost_core::tr!(
+            "{service} rechazó la clave de API (401): revísala en Ajustes",
+            "{service} rejected the API key (401): check it in Settings"
         ))),
-        Err(NetError::Http { status: 403 }) => Err(SourceError::Unsupported(format!(
-            "{service} denegó la consulta (403): la clave no tiene acceso o la cuenta está limitada"
+        Err(NetError::Http { status: 403 }) => Err(SourceError::Unsupported(ghost_core::tr!(
+            "{service} denegó la consulta (403): la clave no tiene acceso o la cuenta está limitada",
+            "{service} denied the query (403): the key has no access or the account is limited"
         ))),
-        Err(NetError::Http { status: 429 }) => Err(SourceError::Unsupported(format!(
-            "{service} indica que se ha agotado el cupo de consultas (429): espera o revisa tu plan"
+        Err(NetError::Http { status: 429 }) => Err(SourceError::Unsupported(ghost_core::tr!(
+            "{service} indica que se ha agotado el cupo de consultas (429): espera o revisa tu plan",
+            "{service} says the query quota is used up (429): wait or check your plan"
         ))),
         Err(error) => Err(error.into()),
     }
