@@ -1819,7 +1819,7 @@ dependencies = [
 
 [[package]]
 name = "ghost-app"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "base64 0.22.1",
  "ghost-core",
@@ -1848,7 +1848,7 @@ dependencies = [
 
 [[package]]
 name = "ghost-core"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "idna",
  "psl",
@@ -1862,7 +1862,7 @@ dependencies = [
 
 [[package]]
 name = "ghost-engine"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "flate2",
  "ghost-core",
@@ -1886,7 +1886,7 @@ dependencies = [
 
 [[package]]
 name = "ghost-metadata"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "flate2",
  "ghost-core",
@@ -1903,7 +1903,7 @@ dependencies = [
 
 [[package]]
 name = "ghost-net"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "ghost-core",
  "hickory-proto",
@@ -1920,7 +1920,7 @@ dependencies = [
 
 [[package]]
 name = "ghost-report"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "minijinja",
  "regex",
@@ -1935,7 +1935,7 @@ dependencies = [
 
 [[package]]
 name = "ghost-secrets"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "keyring",
  "thiserror 2.0.21",
@@ -1944,7 +1944,7 @@ dependencies = [
 
 [[package]]
 name = "ghost-sources"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "base64 0.22.1",
  "futures-util",
@@ -1967,7 +1967,7 @@ dependencies = [
 
 [[package]]
 name = "ghost-store"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "ghost-core",
  "hex",
