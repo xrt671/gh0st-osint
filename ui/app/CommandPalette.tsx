@@ -58,7 +58,7 @@ export function CommandPalette({ commands, onClose }: Props) {
   const activeId = results[active] ? `${listId}-${results[active].id}` : undefined;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 pt-[14vh]">
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-overlay backdrop-blur-[2px] pt-[14vh]">
       <button
         type="button"
         aria-label={t("palette.close")}
@@ -70,7 +70,7 @@ export function CommandPalette({ commands, onClose }: Props) {
         role="dialog"
         aria-modal="true"
         aria-label={t("palette.label")}
-        className="relative w-[560px] overflow-hidden rounded-md border border-border bg-surface-1 shadow-2xl shadow-black/60"
+        className="relative w-[560px] overflow-hidden rounded-md border border-border bg-surface-1 shadow-dialog"
       >
         <div className="flex items-center gap-2 border-b border-border px-3">
           <Search aria-hidden className="size-4 text-text-muted" />

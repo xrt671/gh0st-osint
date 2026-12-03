@@ -79,7 +79,7 @@ function ApiKeyRow({ status }: { status: ApiKeyStatus }) {
           placeholder={
             status.configured ? t("settings.apiKeys.replace") : t("settings.apiKeys.placeholder")
           }
-          className="h-8 min-w-0 flex-1 rounded border border-border bg-bg px-2 font-mono text-[12px] outline-none focus:border-text-muted/60"
+          className="h-8 min-w-0 flex-1 rounded border border-border bg-field px-2 font-mono text-[12px] outline-none focus:border-text-muted focus:ring-2 focus:ring-text-muted/15"
         />
         <Button type="submit" variant="primary" size="sm" disabled={busy || !value.trim()}>
           {t("common.save")}

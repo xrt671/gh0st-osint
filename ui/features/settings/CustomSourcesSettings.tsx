@@ -26,9 +26,9 @@ const AUTH_KINDS: readonly CustomAuth["kind"][] = ["none", "header", "bearer", "
 const MAX_FIELDS = 20;
 
 const SELECT =
-  "h-8 rounded border border-border bg-bg px-2 text-[13px] outline-none focus:border-text-muted/60";
+  "h-8 rounded border border-border bg-field px-2 text-[13px] outline-none focus:border-text-muted focus:ring-2 focus:ring-text-muted/15";
 const INPUT =
-  "h-8 min-w-0 rounded border border-border bg-bg px-2 font-mono text-[12px] outline-none focus:border-text-muted/60";
+  "h-8 min-w-0 rounded border border-border bg-field px-2 font-mono text-[12px] outline-none focus:border-text-muted focus:ring-2 focus:ring-text-muted/15";
 
 function emptySource(): CustomSource {
   return {

@@ -245,7 +245,7 @@ function DecisionBar({
         value={reason}
         maxLength={MAX_REASON}
         onChange={(e) => setReason(e.target.value)}
-        className="h-7 w-full rounded border border-border bg-bg px-2 text-[12px] outline-none placeholder:text-text-muted/70 focus:border-text-muted/60"
+        className="h-7 w-full rounded border border-border bg-field px-2 text-[12px] outline-none placeholder:text-text-muted/70 focus:border-text-muted focus:ring-2 focus:ring-text-muted/15"
       />
       <div className="flex flex-wrap gap-1">
         {(Object.keys(DECISION_STATUS) as (keyof typeof DECISION_STATUS)[]).map((decision) => (

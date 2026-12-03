@@ -2,25 +2,188 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
 
-/* Tokens de diseño (docs/architecture.md §7). Tailwind genera utilidades a partir de ellos:
-   bg-bg, bg-surface-1, text-text-muted, border-border, bg-accent… */
-@theme {
-  --color-bg: #0b0b0c;
-  --color-surface-1: #141416;
-  --color-surface-2: #1c1d20;
-  --color-border: #2a2b2f;
-  --color-text: #e6e4e1;
-  --color-text-muted: #8e8c88;
-  --color-accent: #8b1e24;
-  --color-accent-hover: #a3262d;
+/*
+ * Tokens de diseño (docs/architecture.md §7). Única fuente de color de la interfaz: Tailwind
+ * genera utilidades a partir de ellos (bg-bg, bg-surface-1, text-text-muted, border-border,
+ * bg-accent, text-danger, bg-cat-domain…) y el grafo los lee en tiempo de ejecución.
+ *
+ * Cada tema define los tokens crudos (--bg, --cat-domain…) en `[data-theme]`; `@theme inline`
+ * los expone a Tailwind. Como se resuelven en cada elemento, un bloque con `data-theme` muestra
+ * ese tema aunque la app use el otro (vista previa de Settings). `public/theme-init.js` fija
+ * `data-theme` en <html> antes de pintar: nunca se ve el tema equivocado al arrancar.
+ *
+ * Categorías (cat-*): una por área de recogida, en el orden validado para daltonismo (protan /
+ * deutan, ΔE ≥ 8 entre vecinos) y contraste ≥ 3:1 sobre la superficie de cada tema. El orden
+ * importa en las barras apiladas: domain, certificate, email, organization, ip, metadata, threat.
+ */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-field: var(--field);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-overlay: var(--overlay);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-on-accent: var(--on-accent);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --color-info: var(--info);
+  --color-inferred: var(--inferred);
+  --color-cat-domain: var(--cat-domain);
+  --color-cat-certificate: var(--cat-certificate);
+  --color-cat-email: var(--cat-email);
+  --color-cat-organization: var(--cat-organization);
+  --color-cat-ip: var(--cat-ip);
+  --color-cat-metadata: var(--cat-metadata);
+  --color-cat-threat: var(--cat-threat);
+  --color-cat-neutral: var(--cat-neutral);
+  --color-cat-domain-alt: var(--cat-domain-alt);
+  --color-cat-ip-alt: var(--cat-ip-alt);
+  --color-cat-ip-deep: var(--cat-ip-deep);
+  --color-cat-certificate-alt: var(--cat-certificate-alt);
+  --color-cat-organization-alt: var(--cat-organization-alt);
+  --color-cat-threat-alt: var(--cat-threat-alt);
+  --color-graph-bg: var(--graph-bg);
+  --color-graph-edge: var(--graph-edge);
+  --color-graph-edge-strong: var(--graph-edge-strong);
+  --color-graph-dim-node: var(--graph-dim-node);
+  --color-graph-dim-edge: var(--graph-dim-edge);
+  --color-graph-path: var(--graph-path);
+  --color-graph-label: var(--graph-label);
+  --color-graph-label-bg: var(--graph-label-bg);
+  --shadow-panel: var(--elevation-panel);
+  --shadow-dialog: var(--elevation-dialog);
 
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 }
 
 @layer base {
-  :root {
+  /* Noche — Intelligence Dark (también sin tema fijado) */
+  :root,
+  [data-theme="dark"] {
     color-scheme: dark;
+
+    /* Superficies */
+    --bg: #0b0d10;
+    --field: #0f1115;
+    --surface-1: #14171c;
+    --surface-2: #1c2027;
+    --surface-3: #252a33;
+    --border: #2a2f38;
+    --border-strong: #3d434e;
+    --overlay: rgb(3 4 6 / 0.66);
+
+    /* Texto */
+    --text: #eceef2;
+    --text-muted: #9299a5;
+    --on-accent: #ffffff;
+
+    /* Acento de marca: burdeos (rellenos) y carmesí (tinta sobre superficie) */
+    --accent: #a3263c;
+    --accent-hover: #b92e46;
+    --accent-ink: #e06a7d;
+
+    /* Estados (siempre con icono y texto, nunca solo color) */
+    --danger: #eb6e80;
+    --warning: #e5a955;
+    --success: #4fbf91;
+    --info: #6fa5ec;
+    --inferred: #b4a1e4;
+
+    /* Categorías de información */
+    --cat-domain: #5795e5;
+    --cat-certificate: #3fa67d;
+    --cat-email: #a18ad8;
+    --cat-organization: #cf8a3a;
+    --cat-ip: #2fa3ad;
+    --cat-metadata: #b8982f;
+    --cat-threat: #e0566b;
+    --cat-neutral: #8a919c;
+
+    /* Variantes derivadas (subdominio, bloque de red, ASN, CA, registrador, filtración) */
+    --cat-domain-alt: #8db6ee;
+    --cat-ip-alt: #74c4ca;
+    --cat-ip-deep: #4d8a91;
+    --cat-certificate-alt: #7cc6a6;
+    --cat-organization-alt: #e2b077;
+    --cat-threat-alt: #c98a94;
+
+    /* Grafo de relaciones */
+    --graph-bg: #0e1014;
+    --graph-edge: #3a404b;
+    --graph-edge-strong: #8a919c;
+    --graph-dim-node: #2a2f38;
+    --graph-dim-edge: #1d2128;
+    --graph-path: #e5a955;
+    --graph-label: #eceef2;
+    --graph-label-bg: #1c2027;
+
+    --elevation-panel: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+    --elevation-dialog: 0 24px 64px -16px rgb(0 0 0 / 0.75);
+  }
+
+  /* Día — Intelligence Light */
+  [data-theme="light"] {
+    color-scheme: light;
+
+    --bg: #f4f5f7;
+    --field: #ffffff;
+    --surface-1: #ffffff;
+    --surface-2: #eef0f3;
+    --surface-3: #e3e6eb;
+    --border: #dde0e6;
+    --border-strong: #c3c8d1;
+    --overlay: rgb(22 25 31 / 0.38);
+
+    --text: #20232a;
+    --text-muted: #5f6878;
+    --on-accent: #ffffff;
+
+    --accent: #8f1d2c;
+    --accent-hover: #a2243a;
+    --accent-ink: #8f1d2c;
+
+    --danger: #b0304a;
+    --warning: #9a5b12;
+    --success: #1b7450;
+    --info: #2f66ae;
+    --inferred: #6e51ac;
+
+    --cat-domain: #3976c6;
+    --cat-certificate: #27966d;
+    --cat-email: #8062bc;
+    --cat-organization: #c27a26;
+    --cat-ip: #1e9aa3;
+    --cat-metadata: #a8871a;
+    --cat-threat: #c43b50;
+    --cat-neutral: #7b8493;
+
+    --cat-domain-alt: #24508c;
+    --cat-ip-alt: #13666c;
+    --cat-ip-deep: #4f7f86;
+    --cat-certificate-alt: #1b6e4f;
+    --cat-organization-alt: #8c5414;
+    --cat-threat-alt: #a85463;
+
+    --graph-bg: #fbfbfc;
+    --graph-edge: #c3c8d1;
+    --graph-edge-strong: #6b7383;
+    --graph-dim-node: #e3e6eb;
+    --graph-dim-edge: #eceef2;
+    --graph-path: #c27a26;
+    --graph-label: #20232a;
+    --graph-label-bg: #ffffff;
+
+    --elevation-panel: 0 1px 2px rgb(16 24 40 / 0.05), 0 4px 16px -8px rgb(16 24 40 / 0.12);
+    --elevation-dialog: 0 24px 64px -16px rgb(16 24 40 / 0.3);
   }
 
   html,
@@ -31,20 +194,68 @@
 
   body {
     margin: 0;
-    background-color: var(--color-bg);
-    color: var(--color-text);
+    background-color: var(--bg);
+    color: var(--text);
     font-family: var(--font-sans);
     font-size: 14px;
+    font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
   }
 
+  h1 {
+    letter-spacing: -0.015em;
+  }
+
   ::selection {
-    background-color: var(--color-accent);
-    color: var(--color-text);
+    background-color: color-mix(in oklab, var(--accent) 35%, transparent);
+    color: var(--text);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent-hover);
+    outline: 2px solid var(--accent-ink);
     outline-offset: 2px;
+  }
+
+  /* Barras de desplazamiento discretas en los dos temas (WebView2 y WebKitGTK). */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  /* Al cambiar de tema, los colores se funden en vez de saltar. Sin efecto si el sistema pide
+     reducir el movimiento. `theme-init.js` lo desactiva en el primer pintado. */
+  :root.theme-transition,
+  :root.theme-transition *,
+  :root.theme-transition *::before,
+  :root.theme-transition *::after {
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease,
+      fill 160ms ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root.theme-transition,
+    :root.theme-transition * {
+      transition: none;
+    }
+  }
+
+  select,
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"] {
+    accent-color: var(--accent);
+  }
+}
+
+@layer components {
+  /* Tarjeta / panel con la sombra del tema. */
+  .panel {
+    border: 1px solid var(--border);
+    background-color: var(--surface-1);
+    border-radius: 0.375rem;
+    box-shadow: var(--elevation-panel);
   }
 }

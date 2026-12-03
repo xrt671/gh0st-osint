@@ -14,7 +14,7 @@ interface BaseProps {
 }
 
 const INPUT =
-  "w-full rounded border bg-bg px-3 text-[13px] text-text outline-none placeholder:text-text-muted/70 focus:border-text-muted/60";
+  "w-full rounded border bg-field px-3 text-[13px] text-text outline-none transition-colors placeholder:text-text-muted/70 focus:border-text-muted focus:ring-2 focus:ring-text-muted/15";
 
 function Frame({
   id,
@@ -52,7 +52,7 @@ function Frame({
       {children}
       {error ? (
         <p id={`${id}-error`} role="alert" className="text-[12px] text-text">
-          <span aria-hidden className="mr-1.5 text-accent-hover">
+          <span aria-hidden className="mr-1.5 text-danger">
             ●
           </span>
           {error}
@@ -91,7 +91,7 @@ export function TextField(props: BaseProps) {
         ref={input}
         aria-invalid={Boolean(props.error)}
         aria-describedby={props.error ? `${id}-error` : undefined}
-        className={`${INPUT} h-9 ${props.error ? "border-accent-hover" : "border-border"}`}
+        className={`${INPUT} h-9 ${props.error ? "border-danger" : "border-border"}`}
       />
     </Frame>
   );
@@ -118,7 +118,7 @@ export function TextArea(props: BaseProps & { rows?: number }) {
         rows={props.rows ?? 4}
         aria-invalid={Boolean(props.error)}
         aria-describedby={props.error ? `${id}-error` : undefined}
-        className={`${INPUT} resize-y py-2 leading-relaxed ${props.error ? "border-accent-hover" : "border-border"}`}
+        className={`${INPUT} resize-y py-2 leading-relaxed ${props.error ? "border-danger" : "border-border"}`}
       />
     </Frame>
   );

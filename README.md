@@ -23,7 +23,7 @@ provenance, inferences are never presented as facts, and investigations stay on 
   keys kept in the system keychain.
 - **Signed updates**: checked at startup (can be turned off in Settings), installed only after
   you confirm.
-- Interface in English and Spanish.
+- Interface in English and Spanish, with a light and a dark theme (or follow the system).
 
 ## Download
 

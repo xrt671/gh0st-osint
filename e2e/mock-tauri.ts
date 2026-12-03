@@ -61,6 +61,7 @@ export async function installTauriMock(page: Page, options: MockOptions = {}) {
       }
 
       const responses: Record<string, unknown> = {
+        set_appearance: null,
         app_info: {
           name: "GH0ST",
           version: "0.1.0",
@@ -173,10 +174,15 @@ export async function installTauriMock(page: Page, options: MockOptions = {}) {
           },
         },
       });
-      // Preferencias de la interfaz: español e investigación activa.
+      // Preferencias de la interfaz: español e investigación activa. El tema elegido se
+      // conserva entre recargas (la prueba de temas lo comprueba).
+      const previous = JSON.parse(localStorage.getItem("ghost.ui") ?? "null")?.state ?? {};
       localStorage.setItem(
         "ghost.ui",
-        JSON.stringify({ state: { language: "es", activeInvestigationId: id }, version: 0 }),
+        JSON.stringify({
+          state: { language: "es", activeInvestigationId: id, theme: previous.theme },
+          version: 0,
+        }),
       );
     },
     { id: INVESTIGATION_ID, t: T, graphNodes: options.graphNodes ?? 0 },

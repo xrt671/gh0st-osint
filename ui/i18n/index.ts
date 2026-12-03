@@ -48,6 +48,7 @@ export interface I18n {
   tl: (key: ListKey) => readonly string[];
   formatDateTime: (iso: string | null | undefined) => string;
   formatBytes: (bytes: number | null) => string;
+  formatNumber: (value: number) => string;
 }
 
 export function useI18n(): I18n {
@@ -58,6 +59,7 @@ export function useI18n(): I18n {
   return useMemo(() => {
     const dateFormat = new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short" });
     const numberFormat = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
+    const integerFormat = new Intl.NumberFormat(lang, { maximumFractionDigits: 0 });
     return {
       lang,
       t,
@@ -78,6 +80,7 @@ export function useI18n(): I18n {
         }
         return `${numberFormat.format(value)} ${units[unit]}`;
       },
+      formatNumber: (value) => integerFormat.format(value),
     };
   }, [lang, t, tl]);
 }

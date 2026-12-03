@@ -139,6 +139,7 @@ export function detail(s: InvestigationSummary = summary()): InvestigationDetail
 export function mockCommands() {
   return {
     appInfo: vi.fn(() => ok(appInfo)),
+    setAppearance: vi.fn(() => ok(null)),
     openViewWindow: vi.fn(() => ok(null)),
     listInvestigations: vi.fn(() => ok<InvestigationSummary[]>([])),
     createInvestigation: vi.fn(() => ok(summary())),

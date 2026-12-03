@@ -147,7 +147,7 @@ function ReportForm({ investigation }: { investigation: InvestigationSummary }) 
             <select
               value={classification}
               onChange={(e) => setClassification(e.target.value as Classification)}
-              className="h-9 w-full rounded border border-border bg-bg px-2 text-[13px]"
+              className="h-9 w-full rounded border border-border bg-field px-2 text-[13px]"
             >
               {CLASSIFICATIONS.map((c) => (
                 <option key={c} value={c}>
@@ -161,7 +161,7 @@ function ReportForm({ investigation }: { investigation: InvestigationSummary }) 
             <select
               value={language}
               onChange={(e) => setLanguage(e.target.value as Language)}
-              className="h-9 w-full rounded border border-border bg-bg px-2 text-[13px]"
+              className="h-9 w-full rounded border border-border bg-field px-2 text-[13px]"
             >
               {LANGUAGES.map((l) => (
                 <option key={l} value={l}>
@@ -229,7 +229,7 @@ function ReportForm({ investigation }: { investigation: InvestigationSummary }) 
               onChange={(e) =>
                 setOptions((o) => ({ ...o, minConfidence: Number(e.target.value) / 100 }))
               }
-              className="w-40 accent-[#a3262d]"
+              className="w-40"
             />
           </label>
         </fieldset>

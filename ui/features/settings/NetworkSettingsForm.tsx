@@ -49,7 +49,7 @@ export function NetworkSettingsForm() {
           onChange={(e) =>
             setDraft({ ...draft, dohProvider: e.target.value as NetworkSettings["dohProvider"] })
           }
-          className="h-8 rounded border border-border bg-bg px-2 text-[13px] outline-none focus:border-text-muted/60"
+          className="h-8 rounded border border-border bg-field px-2 text-[13px] outline-none focus:border-text-muted focus:ring-2 focus:ring-text-muted/15"
         >
           {PROVIDERS.map((p) => (
             <option key={p} value={p}>
@@ -71,8 +71,8 @@ export function NetworkSettingsForm() {
           spellCheck={false}
           autoComplete="off"
           aria-invalid={Boolean(proxyError)}
-          className={`h-9 w-full rounded border bg-bg px-3 font-mono text-[13px] outline-none focus:border-text-muted/60 ${
-            proxyError ? "border-accent-hover" : "border-border"
+          className={`h-9 w-full rounded border bg-field px-3 font-mono text-[13px] outline-none focus:border-text-muted focus:ring-2 focus:ring-text-muted/15 ${
+            proxyError ? "border-danger" : "border-border"
           }`}
         />
         <p className="text-[12px] text-text-muted">{t("settings.proxy.hint")}</p>

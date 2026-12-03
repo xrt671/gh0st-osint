@@ -41,7 +41,7 @@ export function UpdateSettings() {
               type="checkbox"
               checked={autoUpdateCheck}
               onChange={(e) => setAutoUpdateCheck(e.target.checked)}
-              className="mt-0.5 accent-[var(--color-accent)]"
+              className="mt-0.5"
             />
             <span>{t("settings.update.auto")}</span>
           </label>

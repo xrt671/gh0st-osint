@@ -6,6 +6,7 @@ import { commands } from "../../bindings";
 import { Button } from "../../components/Button";
 import { Notice } from "../../components/Notice";
 import { hasKey, useI18n } from "../../i18n";
+import { entityToken } from "../../lib/categories";
 import { call } from "../../lib/engine";
 import { useErrorMessage } from "../../lib/errors";
 import {
@@ -18,26 +19,9 @@ import {
 import type { GraphExportFormat } from "../../lib/types";
 import { DEFAULT_FILTERS, type GraphFilters, parseViewState, type Visible } from "./filters";
 import { GraphSidePanel } from "./GraphSidePanel";
-import { type CameraSnapshot, type GraphHandle, GraphView, KIND_COLORS } from "./GraphView";
-import {
-  EDGE_CORROBORATED,
-  EDGE_DISPUTED,
-  EDGE_INFERRED,
-  EDGE_OBSERVED,
-  EDGE_STATUSES,
-  type Positions,
-  shortestPath,
-  toGraphMl,
-  toJson,
-} from "./model";
-
-const STATUS_COLORS: Record<string, string> = {
-  observed: EDGE_OBSERVED,
-  corroborated: EDGE_CORROBORATED,
-  analyst_verified: EDGE_CORROBORATED,
-  inferred: EDGE_INFERRED,
-  disputed: EDGE_DISPUTED,
-};
+import { type CameraSnapshot, type GraphHandle, GraphView } from "./GraphView";
+import { EDGE_STATUSES, type Positions, shortestPath, toGraphMl, toJson } from "./model";
+import { cssVar, edgeToken } from "./palette";
 
 type Path = { from: string; to: string; nodes: string[]; edges: string[] } | null;
 
@@ -237,14 +221,16 @@ export function GraphPanel({
                   type="button"
                   aria-pressed={!hidden}
                   onClick={() => toggle("hiddenCategories", category)}
-                  className={`flex items-center gap-1.5 rounded border px-1.5 py-0.5 ${
-                    hidden ? "border-border text-text-muted line-through" : "border-text-muted/40"
+                  className={`flex items-center gap-1.5 rounded border px-1.5 py-0.5 transition-colors ${
+                    hidden
+                      ? "border-border text-text-muted line-through opacity-70"
+                      : "border-border-strong bg-surface-1 hover:bg-surface-2"
                   }`}
                 >
                   <span
                     aria-hidden
                     className="size-2.5 rounded-full"
-                    style={{ background: KIND_COLORS[category] ?? "#8e8c88" }}
+                    style={{ background: cssVar(entityToken(category)) }}
                   />
                   {hasKey(key) ? t(key) : category}
                 </button>
@@ -261,14 +247,21 @@ export function GraphPanel({
                   type="button"
                   aria-pressed={!hidden}
                   onClick={() => toggle("hiddenStatuses", status)}
-                  className={`flex items-center gap-1.5 rounded border px-1.5 py-0.5 ${
-                    hidden ? "border-border text-text-muted line-through" : "border-text-muted/40"
+                  className={`flex items-center gap-1.5 rounded border px-1.5 py-0.5 transition-colors ${
+                    hidden
+                      ? "border-border text-text-muted line-through opacity-70"
+                      : "border-border-strong bg-surface-1 hover:bg-surface-2"
                   }`}
                 >
+                  {/* Las inferencias, también discontinuas en la leyenda: no solo por color. */}
                   <span
                     aria-hidden
-                    className={`h-0.5 w-4 ${status === "inferred" ? "border-t border-dashed" : ""}`}
-                    style={{ background: STATUS_COLORS[status] }}
+                    className={`w-4 ${status === "inferred" ? "border-t-2 border-dashed" : "h-0.5"}`}
+                    style={
+                      status === "inferred"
+                        ? { borderColor: cssVar(edgeToken(status)) }
+                        : { background: cssVar(edgeToken(status)) }
+                    }
                   />
                   {t(`status.${status}`)}
                 </button>
@@ -291,7 +284,7 @@ export function GraphPanel({
                 onChange={(e) =>
                   setFilters((f) => ({ ...f, minConfidence: Number(e.target.value) / 100 }))
                 }
-                className="w-40 accent-[#a3262d]"
+                className="w-40"
               />
             </label>
             {activeFilters > 0 && (
@@ -314,7 +307,7 @@ export function GraphPanel({
         </div>
       )}
 
-      <div className="relative min-h-0 flex-1 bg-bg">
+      <div className="relative min-h-0 flex-1 bg-graph-bg">
         {unavailable ? (
           <p className="p-6 text-[13px] text-text-muted">{t("graph.unavailable")}</p>
         ) : (
@@ -375,7 +368,7 @@ function SearchBox({
 
   return (
     <div className="relative">
-      <label className="flex h-7 items-center gap-1.5 rounded border border-border bg-bg px-2">
+      <label className="flex h-7 items-center gap-1.5 rounded border border-border bg-field px-2">
         <Search aria-hidden className="size-3.5" />
         <input
           aria-label={t("graph.search.label")}
@@ -386,7 +379,7 @@ function SearchBox({
         />
       </label>
       {query.trim().length >= 2 && (
-        <ul className="absolute top-8 left-0 z-20 w-72 rounded border border-border bg-surface-1 py-1 shadow-lg">
+        <ul className="absolute top-8 left-0 z-20 w-72 rounded border border-border bg-surface-1 py-1 shadow-dialog">
           {matches.length === 0 && (
             <li className="px-2 py-1 text-text-muted">{t("graph.search.none")}</li>
           )}
@@ -446,7 +439,7 @@ function ViewsControl({
         aria-label={t("graph.views.label")}
         value={current}
         onChange={(e) => load(e.target.value)}
-        className="h-7 max-w-40 rounded border border-border bg-bg px-1.5 text-[12px] text-text"
+        className="h-7 max-w-40 rounded border border-border bg-field px-1.5 text-[12px] text-text"
       >
         <option value="">{t("graph.views.none")}</option>
         {(views.data ?? []).map((v) => (
@@ -501,7 +494,7 @@ function ViewsControl({
               value={name}
               maxLength={120}
               onChange={(e) => setName(e.target.value)}
-              className="h-7 w-36 rounded border border-border bg-bg px-2 text-[12px] text-text outline-none"
+              className="h-7 w-36 rounded border border-border bg-field px-2 text-[12px] text-text outline-none"
             />
             <Button size="sm" type="submit" disabled={!name.trim() || save.isPending}>
               {t("graph.views.confirm")}
@@ -549,7 +542,7 @@ function ExportMenu({
         {t("graph.export.label")}
       </Button>
       {open && (
-        <ul className="absolute top-8 left-0 z-20 w-56 rounded border border-border bg-surface-1 py-1 shadow-lg">
+        <ul className="absolute top-8 left-0 z-20 w-56 rounded border border-border bg-surface-1 py-1 shadow-dialog">
           {formats.map((format) => (
             <li key={format}>
               <button

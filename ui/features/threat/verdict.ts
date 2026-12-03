@@ -58,11 +58,11 @@ export function defang(url: string): string {
   return url.replace(/^http/i, "hxxp").replace(/\./g, "[.]");
 }
 
-/** Clases de la insignia de un veredicto. */
+/** Clases de la insignia de un veredicto (escala de estado: icono y texto la acompañan). */
 export const VERDICT_STYLE: Record<Verdict, string> = {
-  malicious: "border-accent-hover bg-accent/25 text-text",
-  suspicious: "border-[#a6875f] text-text",
-  low: "border-border text-text",
-  benign: "border-[#6f9a8f]/70 text-text-muted",
+  malicious: "border-danger/60 bg-danger/12 font-medium text-danger",
+  suspicious: "border-warning/55 bg-warning/10 text-warning",
+  low: "border-border-strong bg-surface-2 text-text",
+  benign: "border-success/45 bg-success/8 text-success",
   no_reports: "border-border text-text-muted",
 };

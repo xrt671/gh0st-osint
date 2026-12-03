@@ -53,7 +53,7 @@ export function GraphSidePanel(props: Props) {
   if (!node && !edge && !path) return null;
 
   return (
-    <aside className="absolute top-2 right-2 z-10 max-h-[calc(100%-1rem)] w-80 space-y-3 overflow-y-auto rounded-md border border-border bg-surface-1/95 p-3 text-[12px] shadow-lg backdrop-blur">
+    <aside className="absolute top-2 right-2 z-10 max-h-[calc(100%-1rem)] w-80 space-y-3 overflow-y-auto rounded-md border border-border bg-surface-1/95 p-3 text-[12px] shadow-dialog backdrop-blur">
       {path && <PathSection {...props} path={path} />}
       {node && <NodeSection {...props} node={node} />}
       {edge && <EdgeSection {...props} edge={edge} />}

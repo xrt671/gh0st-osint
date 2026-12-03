@@ -87,7 +87,7 @@ function StepRow({ step, state }: { step: Step; state: StepState }) {
       <div className="flex items-start gap-2">
         <Icon
           aria-hidden
-          className={`mt-0.5 size-3.5 shrink-0 ${state.phase === "running" || state.phase === "fallback" ? "animate-spin text-text" : state.phase === "failed" ? "text-accent-hover" : "text-text-muted"}`}
+          className={`mt-0.5 size-3.5 shrink-0 ${state.phase === "running" || state.phase === "fallback" ? "animate-spin text-text" : state.phase === "failed" ? "text-danger" : "text-text-muted"}`}
         />
         <div className="min-w-0">
           <p className="font-medium">{t(`domain.step.${step}`)}</p>
@@ -99,7 +99,7 @@ function StepRow({ step, state }: { step: Step; state: StepState }) {
           )}
           {state.warnings.map((w) => (
             <p key={w} className="mt-0.5 break-words text-[11px] text-text">
-              <span aria-hidden className="mr-1 text-accent-hover">
+              <span aria-hidden className="mr-1 text-danger">
                 ▲
               </span>
               {w}

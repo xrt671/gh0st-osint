@@ -96,8 +96,8 @@ export function CertificateForm({
           spellCheck={false}
           autoComplete="off"
           aria-invalid={Boolean(domainError)}
-          className={`h-9 w-full rounded border bg-bg px-3 font-mono text-[13px] outline-none focus:border-text-muted/60 ${
-            domainError ? "border-accent-hover" : "border-border"
+          className={`h-9 w-full rounded border bg-field px-3 font-mono text-[13px] outline-none focus:border-text-muted focus:ring-2 focus:ring-text-muted/15 ${
+            domainError ? "border-danger" : "border-border"
           }`}
         />
         {domainError && (
@@ -117,7 +117,7 @@ export function CertificateForm({
           return (
             <div
               key={step}
-              className={`rounded border border-border px-2.5 py-2 ${blocked ? "opacity-60" : "hover:border-text-muted/40"}`}
+              className={`rounded border border-border px-2.5 py-2 ${blocked ? "opacity-60" : "hover:border-border-strong"}`}
             >
               <label className={`flex gap-2.5 ${blocked ? "" : "cursor-pointer"}`}>
                 <input
@@ -125,7 +125,7 @@ export function CertificateForm({
                   checked={checked}
                   disabled={blocked || running}
                   onChange={(e) => onRequestChange({ ...request, [key]: e.target.checked })}
-                  className="mt-0.5 accent-[var(--color-accent)]"
+                  className="mt-0.5"
                 />
                 <span className="min-w-0">
                   <span className="block text-[13px]">{t(`domain.step.${step}`)}</span>
@@ -135,7 +135,7 @@ export function CertificateForm({
                   <span className="mt-0.5 flex items-center gap-1 text-[11px] text-text-muted">
                     {blocked ? (
                       <>
-                        <Ban aria-hidden className="size-3 text-accent-hover" />
+                        <Ban aria-hidden className="size-3 text-danger" />
                         {t("domain.blocked", { profile: t(`opsec.${profile}`) })}
                       </>
                     ) : (
@@ -156,7 +156,7 @@ export function CertificateForm({
                     onChange={(e) =>
                       onRequestChange({ ...request, includeSubdomains: e.target.checked })
                     }
-                    className="accent-[var(--color-accent)]"
+                    className=""
                   />
                   {t("cert.includeSubdomains")}
                 </label>
@@ -175,8 +175,8 @@ export function CertificateForm({
                     onChange={(e) =>
                       onRequestChange({ ...request, port: Number.parseInt(e.target.value, 10) })
                     }
-                    className={`h-7 w-24 rounded border bg-bg px-2 font-mono text-[12px] outline-none ${
-                      portValid && !portError ? "border-border" : "border-accent-hover"
+                    className={`h-7 w-24 rounded border bg-field px-2 font-mono text-[12px] outline-none ${
+                      portValid && !portError ? "border-border" : "border-danger"
                     }`}
                   />
                 </div>

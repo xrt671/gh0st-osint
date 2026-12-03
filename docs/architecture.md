@@ -27,6 +27,7 @@ authentication bypass, phishing, execution of investigated files.
 | JS package manager | npm (ships with Node; no extra tool) | 0004 |
 | Languages | Our own typed dictionaries (es, en) | 0009 |
 | Distribution | Tauri bundler, signed updater, AUR from source | 0010 |
+| Themes | Light and dark tokens per theme, no flash at startup | 0011 |
 
 ## 3. Component view
 
@@ -153,18 +154,29 @@ job can be cancelled.
 
 ## 7. Interface
 
-Palette (tokens in `ui/styles/tokens.css`):
+Two complete themes, **Intelligence Dark** (default) and **Intelligence Light**, chosen in Settings
+(Light, Dark or System). Every color is a token in `ui/styles/index.css`, defined once per theme;
+see ADR 0011.
 
-| Token | Value |
-|---|---|
-| `bg` | `#0B0B0C` |
-| `surface-1` | `#141416` |
-| `surface-2` | `#1C1D20` |
-| `border` | `#2A2B2F` |
-| `text` | `#E6E4E1` |
-| `text-muted` | `#8E8C88` |
-| `accent` | `#8B1E24` |
-| `accent-hover` | `#A3262D` |
+| Token | Dark | Light | Use |
+|---|---|---|---|
+| `bg` | `#0B0D10` | `#F4F5F7` | App background |
+| `surface-1` / `surface-2` / `surface-3` | `#14171C` / `#1C2027` / `#252A33` | `#FFFFFF` / `#EEF0F3` / `#E3E6EB` | Panels, hover, insets |
+| `field` | `#0F1115` | `#FFFFFF` | Form fields |
+| `border` / `border-strong` | `#2A2F38` / `#3D434E` | `#DDE0E6` / `#C3C8D1` | Separators, hover borders |
+| `text` / `text-muted` | `#ECEEF2` / `#9299A5` | `#20232A` / `#5F6878` | Text (≥ 4.5:1 on every surface) |
+| `accent` / `accent-hover` | `#A3263C` / `#B92E46` | `#8F1D2C` / `#A2243A` | Burgundy fills (primary actions), white text on top |
+| `accent-ink` | `#E06A7D` | `#8F1D2C` | Crimson on surfaces: focus, active items |
+| `danger` · `warning` · `success` · `info` · `inferred` | `#EB6E80` · `#E5A955` · `#4FBF91` · `#6FA5EC` · `#B4A1E4` | `#B0304A` · `#9A5B12` · `#1B7450` · `#2F66AE` · `#6E51AC` | States: errors, warnings, corroborated, verified, inferred |
+
+**Information categories** (`cat-*`): one color per collection area, used for the sidebar icons,
+page headers, dashboard composition and graph nodes. Order (validated for protanopia and
+deuteranopia between neighbors, ≥ 3:1 against each theme's surface): domain `#5795E5`/`#3976C6`,
+certificate `#3FA67D`/`#27966D`, email `#A18AD8`/`#8062BC`, organization `#CF8A3A`/`#C27A26`,
+IP `#2FA3AD`/`#1E9AA3`, metadata `#B8982F`/`#A8871A`, threat `#E0566B`/`#C43B50` (dark/light).
+Derived roles (subdomain, netblock, ASN, certificate authority, registrar, breach) use a variant of
+their family. Relationship states always use the state colors above, in badges, the dashboard and
+the graph alike.
 
 Interface structure:
 
@@ -182,8 +194,8 @@ Interface structure:
   investigation data. Window size and position are remembered by `tauri-plugin-window-state`.
 - Sections that are not implemented say so explicitly; they never show sample data.
 
-Finding severity is never communicated through color alone (the accent is already red): always
-icon + label. Embedded typefaces: Inter (UI) and JetBrains Mono (indicators).
+Finding severity, relationship state and category are never communicated through color alone:
+always icon + label (or a legend that doubles as a table). Embedded typefaces: Inter (UI) and JetBrains Mono (indicators).
 
 ## 8. Features
 
@@ -204,6 +216,7 @@ What version 0.1.0 includes:
 - **Hardening and performance**: Metadata in an isolated subprocess with a time limit, continuous fuzzing (cargo-fuzz), interrupted runs closed on reopen, support indexes (provenance 20 s → 0.2 s with 30,000 relationships), performance test, lazy-loaded sections and graph layout in a worker, Playwright E2E on the production build with the real CSP, local cargo-deny.
 - **Distribution**: Installers (NSIS/MSI, AppImage/.deb/.rpm) in a release workflow with drafts, AUR from source, optional Authenticode, signed updater (startup check that can be turned off, install with confirmation) through the Settings proxy, SHA256SUMS, CycloneDX SBOM and third-party notices in every package (`docs/distribution.md`, ADR 0010).
 - **Threat Intelligence custom sources**: any HTTPS JSON API added in Settings ([`docs/modules/threat.md`](modules/threat.md)).
+- **Themes**: Intelligence Light and Intelligence Dark (or System) chosen in Settings, applied instantly to every window and to the native title bar, no flash at startup; one validated color per information category across sidebar, headers, dashboard and graph; dashboard with the active investigation's composition and evidence status (ADR 0011).
 
 ### Feature design notes
 

@@ -100,7 +100,7 @@ export function InferenceTab({ investigationId }: { investigationId: string }) {
               aria-label={t("inference.filter.label")}
               value={rule}
               onChange={(e) => setRule(e.target.value)}
-              className="h-7 rounded border border-border bg-bg px-2 text-[12px]"
+              className="h-7 rounded border border-border bg-field px-2 text-[12px]"
             >
               <option value="">{t("inference.filter.all")}</option>
               {rules

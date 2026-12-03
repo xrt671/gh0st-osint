@@ -173,7 +173,7 @@ function BatchResults({
               ) : (
                 <>
                   <span className="block truncate">{result.name}</span>
-                  <span className="block text-[11px] text-accent-hover">
+                  <span className="block text-[11px] text-danger">
                     {hasKey(errorKey) ? t(errorKey) : result.error}
                   </span>
                 </>

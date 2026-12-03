@@ -1,6 +1,7 @@
 /// Comandos IPC de la aplicación. Deben coincidir con `src/ipc.rs`.
 const COMMANDS: &[&str] = &[
     "app_info",
+    "set_appearance",
     "check_for_update",
     "install_update",
     "open_view_window",

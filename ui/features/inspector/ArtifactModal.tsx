@@ -42,13 +42,13 @@ export function ArtifactModal({
   }, []);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-8">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay backdrop-blur-[2px] p-8">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         onKeyDown={(e) => e.key === "Escape" && onClose()}
-        className="flex max-h-full w-full max-w-4xl flex-col rounded-md border border-border bg-surface-1 shadow-2xl shadow-black/60"
+        className="flex max-h-full w-full max-w-4xl flex-col rounded-md border border-border bg-surface-1 shadow-dialog"
       >
         <div className="flex items-center justify-between border-b border-border px-5 py-3">
           <h2 id={titleId} className="text-[14px] font-semibold">

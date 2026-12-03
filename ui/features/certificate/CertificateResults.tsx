@@ -62,10 +62,10 @@ function StatusChip({ status }: { status: CertStatus | null }) {
   return (
     <span
       className={`inline-flex items-center gap-1 rounded border px-1.5 py-px text-[11px] ${
-        strong ? "border-accent-hover/70 text-text" : "border-border text-text-muted"
+        strong ? "border-danger/60 text-text" : "border-border text-text-muted"
       }`}
     >
-      <Icon aria-hidden className={`size-3 ${strong ? "text-accent-hover" : ""}`} />
+      <Icon aria-hidden className={`size-3 ${strong ? "text-danger" : ""}`} />
       {label}
     </span>
   );
@@ -189,7 +189,7 @@ export function CertificateResults({
               type="checkbox"
               checked={onlyTarget}
               onChange={(e) => setOnlyTarget(e.target.checked)}
-              className="accent-[var(--color-accent)]"
+              className=""
             />
             {t("cert.filter.target", { domain: data.domain?.value ?? domain })}
           </label>
@@ -248,7 +248,7 @@ function Stat({
 }) {
   return (
     <span className={`flex items-center gap-1.5 ${strong ? "text-text" : "text-text-muted"}`}>
-      <Icon aria-hidden className={`size-3.5 ${strong ? "text-accent-hover" : ""}`} />
+      <Icon aria-hidden className={`size-3.5 ${strong ? "text-danger" : ""}`} />
       {text}
     </span>
   );
@@ -284,13 +284,13 @@ function TlsPanel({
         <div className="flex flex-wrap items-center gap-3">
           <span
             className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-[12px] ${
-              trusted ? "border-border" : "border-accent-hover/70"
+              trusted ? "border-border" : "border-danger/60"
             }`}
           >
             {trusted ? (
               <ShieldCheck aria-hidden className="size-3.5" />
             ) : (
-              <ShieldX aria-hidden className="size-3.5 text-accent-hover" />
+              <ShieldX aria-hidden className="size-3.5 text-danger" />
             )}
             {trusted ? t("cert.tls.trusted") : t("cert.tls.untrusted")}
             {!trusted && hasKey(reasonKey) && <span>· {t(reasonKey)}</span>}

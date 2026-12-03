@@ -46,7 +46,7 @@ export function UpdateBanner() {
       <Download aria-hidden className="size-4 shrink-0 text-text-muted" />
       <span className="min-w-0 flex-1">
         {t("update.banner", { version: update.version })}
-        {install.error && <span className="ml-2 text-accent-hover">{message(install.error)}</span>}
+        {install.error && <span className="ml-2 text-danger">{message(install.error)}</span>}
       </span>
       <Button
         variant="primary"

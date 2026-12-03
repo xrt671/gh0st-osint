@@ -14,6 +14,7 @@ pub fn builder() -> Builder<tauri::Wry> {
         .error_handling(ErrorHandlingMode::Result)
         .commands(collect_commands![
             commands::app::app_info,
+            commands::appearance::set_appearance,
             commands::update::check_for_update,
             commands::update::install_update,
             commands::windows::open_view_window,

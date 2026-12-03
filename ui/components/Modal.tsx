@@ -22,7 +22,7 @@ export function Modal({ title, onClose, children, footer }: Props) {
   }, []);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay backdrop-blur-[2px]">
       <div
         ref={panel}
         role="dialog"
@@ -34,13 +34,15 @@ export function Modal({ title, onClose, children, footer }: Props) {
             onClose();
           }
         }}
-        className="w-[480px] rounded-md border border-border bg-surface-1 shadow-2xl shadow-black/60"
+        className="w-[480px] rounded-md border border-border bg-surface-1 shadow-dialog"
       >
         <h2 id={titleId} className="border-b border-border px-5 py-3 text-[14px] font-semibold">
           {title}
         </h2>
         <div className="space-y-4 px-5 py-4 text-[13px]">{children}</div>
-        <div className="flex justify-end gap-2 border-t border-border px-5 py-3">{footer}</div>
+        <div className="flex justify-end gap-2 rounded-b-md border-t border-border bg-surface-2/50 px-5 py-3">
+          {footer}
+        </div>
       </div>
     </div>
   );

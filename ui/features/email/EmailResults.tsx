@@ -66,10 +66,10 @@ function GradeChip({ grade, label }: { grade: Grade; label: string }) {
   return (
     <span
       className={`inline-flex items-center gap-1 rounded border px-1.5 py-px text-[11px] ${
-        grade === "bad" ? "border-accent-hover/70 text-text" : "border-border text-text-muted"
+        grade === "bad" ? "border-danger/60 text-text" : "border-border text-text-muted"
       }`}
     >
-      <Icon aria-hidden className={`size-3 ${strong ? "text-accent-hover" : ""}`} />
+      <Icon aria-hidden className={`size-3 ${strong ? "text-danger" : ""}`} />
       {label}
     </span>
   );

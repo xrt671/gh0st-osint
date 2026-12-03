@@ -5,12 +5,10 @@
 //! los comandos que su vista necesita.
 
 use serde::Deserialize;
-use tauri::window::Color;
-use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindowBuilder};
 
+use crate::commands::appearance::{self, Appearance};
 use crate::error::AppError;
-
-const BACKGROUND: Color = Color(0x0B, 0x0B, 0x0C, 0xFF);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, specta::Type)]
 #[serde(rename_all = "snake_case")]
@@ -39,7 +37,11 @@ impl DetachableView {
 /// principal en Windows.
 #[tauri::command]
 #[specta::specta]
-pub async fn open_view_window(app: AppHandle, view: DetachableView) -> Result<(), AppError> {
+pub async fn open_view_window(
+    app: AppHandle,
+    appearance: State<'_, Appearance>,
+    view: DetachableView,
+) -> Result<(), AppError> {
     let label = view.window_label();
 
     if let Some(window) = app.get_webview_window(label) {
@@ -47,14 +49,15 @@ pub async fn open_view_window(app: AppHandle, view: DetachableView) -> Result<()
         return focus.map_err(|e| AppError::internal("No se pudo enfocar la ventana", &e));
     }
 
-    WebviewWindowBuilder::new(&app, label, WebviewUrl::App("index.html".into()))
+    let theme = appearance.get();
+    let window = WebviewWindowBuilder::new(&app, label, WebviewUrl::App("index.html".into()))
         .title(view.title())
         .inner_size(1280.0, 820.0)
         .min_inner_size(800.0, 600.0)
-        .background_color(BACKGROUND)
+        .background_color(appearance::initial_background(theme))
         .build()
-        .map(|_| ())
         .map_err(|e| AppError::internal("No se pudo abrir la ventana", &e))?;
+    appearance::apply(&window, theme);
 
     tracing::info!(window = label, "ventana independiente abierta");
     Ok(())

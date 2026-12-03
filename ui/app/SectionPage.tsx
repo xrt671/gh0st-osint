@@ -2,6 +2,7 @@ import { ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../components/Button";
 import { useI18n } from "../i18n";
+import { CATEGORY_CLASSES, SECTION_CATEGORY } from "../lib/categories";
 import { openViewWindow } from "../lib/engine";
 import type { Section } from "./sections";
 
@@ -22,7 +23,7 @@ export function SectionPage({
     <div className="mx-auto max-w-3xl px-10 py-10">
       <PageHeader section={section} />
 
-      <section className="rounded-md border border-border bg-surface-1">
+      <section className="panel">
         <div className="flex items-center justify-between border-b border-border px-5 py-3">
           <h2 className="text-[13px] font-medium">{t("section.status")}</h2>
           <span className="rounded border border-border px-2 py-0.5 font-mono text-[11px] uppercase tracking-wide text-text-muted">
@@ -53,13 +54,19 @@ export function SectionPage({
 export function PageHeader({ section, actions }: { section: Section; actions?: React.ReactNode }) {
   const { t } = useI18n();
   const Icon = section.icon;
+  const category = SECTION_CATEGORY[section.id];
+  const tone = category
+    ? `${CATEGORY_CLASSES[category].border} ${CATEGORY_CLASSES[category].soft} ${CATEGORY_CLASSES[category].text}`
+    : "border-accent/30 bg-accent/8 text-accent-ink";
   return (
     <header className="mb-8 flex items-start gap-4">
-      <div className="flex size-10 shrink-0 items-center justify-center rounded border border-border bg-surface-1">
-        <Icon aria-hidden className="size-5 text-text-muted" strokeWidth={1.5} />
+      <div
+        className={`flex size-11 shrink-0 items-center justify-center rounded-md border ${tone}`}
+      >
+        <Icon aria-hidden className="size-5" strokeWidth={1.6} />
       </div>
       <div className="min-w-0 flex-1">
-        <h1 className="text-xl font-semibold">{section.label}</h1>
+        <h1 className="text-[22px] leading-tight font-semibold">{section.label}</h1>
         <p className="mt-1 text-text-muted">{t(section.summaryKey)}</p>
       </div>
       {actions && <div className="flex shrink-0 gap-2">{actions}</div>}

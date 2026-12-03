@@ -222,7 +222,7 @@ export function ThreatResults({
                       key={r.id}
                       type="button"
                       onClick={() => open(r.counterpartEntityId)}
-                      className="rounded border border-accent-hover/70 px-2 py-0.5 text-[12px] hover:bg-surface-1"
+                      className="rounded border border-danger/60 px-2 py-0.5 text-[12px] hover:bg-surface-1"
                     >
                       {r.counterpart}
                     </button>

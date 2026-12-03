@@ -4,6 +4,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { lazy, StrictMode, Suspense, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { createAppRouter } from "./app/router";
+import { ThemeSync } from "./app/ThemeSync";
 import { UI_STORE_KEY, useUiStore } from "./app/ui-store";
 import "./styles/index.css";
 
@@ -45,6 +46,7 @@ createRoot(container).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <DocumentLanguage />
+      <ThemeSync syncNative={windowLabel === "main"} />
       {windowLabel === "graph" ? (
         <Suspense fallback={null}>
           <DetachedGraphWindow />

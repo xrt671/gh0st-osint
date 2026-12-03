@@ -4,6 +4,7 @@
 //! concederse en `capabilities/` a las ventanas que lo necesiten.
 
 pub mod app;
+pub mod appearance;
 pub mod certificate;
 pub mod email;
 pub mod graph;

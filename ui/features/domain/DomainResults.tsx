@@ -58,7 +58,7 @@ export function DomainResults({
             onClick={() => setTab(id)}
             className={`-mb-px border-b-2 px-3 py-2 text-[13px] ${
               tab === id
-                ? "border-accent text-text"
+                ? "border-accent font-medium text-text"
                 : "border-transparent text-text-muted hover:text-text"
             }`}
           >
@@ -192,7 +192,7 @@ function Subdomains({ facts, onOpen }: { facts: FactView[]; onOpen: (id: string 
           onChange={(e) => setFilter(e.target.value)}
           placeholder={t("domain.filter")}
           aria-label={t("domain.filter")}
-          className="h-8 w-72 rounded border border-border bg-bg px-3 font-mono text-[12px] outline-none focus:border-text-muted/60"
+          className="h-8 w-72 rounded border border-border bg-field px-3 font-mono text-[12px] outline-none focus:border-text-muted focus:ring-2 focus:ring-text-muted/15"
         />
         <span className="text-[12px] text-text-muted">
           {t("domain.showing", { shown: shown.length, total: filtered.length })}

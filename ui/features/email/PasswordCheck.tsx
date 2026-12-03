@@ -46,7 +46,7 @@ export function PasswordCheck() {
           }}
           autoComplete="off"
           spellCheck={false}
-          className="h-8 min-w-0 flex-1 rounded border border-border bg-bg px-2 text-[13px] outline-none focus:border-text-muted/60"
+          className="h-8 min-w-0 flex-1 rounded border border-border bg-field px-2 text-[13px] outline-none focus:border-text-muted focus:ring-2 focus:ring-text-muted/15"
         />
         <Button type="submit" size="sm" variant="secondary" disabled={!password || check.isPending}>
           {check.isPending ? t("email.password.checking") : t("email.password.check")}
@@ -56,7 +56,7 @@ export function PasswordCheck() {
         <p role="status" className="mt-2 flex items-center gap-1.5 text-[12px]">
           {count > 0 ? (
             <>
-              <ShieldX aria-hidden className="size-3.5 text-accent-hover" />
+              <ShieldX aria-hidden className="size-3.5 text-danger" />
               {t("email.password.found", { count: new Intl.NumberFormat(lang).format(count) })}
             </>
           ) : (

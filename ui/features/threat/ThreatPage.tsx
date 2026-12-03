@@ -233,7 +233,7 @@ function Workspace({ investigation }: { investigation: InvestigationSummary }) {
               placeholder={t("threat.filter")}
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
-              className="mb-2 w-full rounded border border-border bg-bg px-2 py-1 text-[12px] outline-none focus:border-text-muted/60"
+              className="mb-2 w-full rounded border border-border bg-field px-2 py-1 text-[12px] outline-none focus:border-text-muted focus:ring-2 focus:ring-text-muted/15"
             />
           )}
           {targets.data?.length === 0 && (

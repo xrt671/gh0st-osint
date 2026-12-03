@@ -1,40 +1,11 @@
 import Graph from "graphology";
 import forceAtlas2 from "graphology-layout-forceatlas2";
-import type { GraphData, GraphNode } from "../../lib/types";
-
-/**
- * Colores por tipo de entidad (o por papel: subdominio, registrador, autoridad certificadora), apagados para el fondo
- * oscuro. Un tipo sin color propio usa `DEFAULT_NODE`: añadir tipos no obliga a tocar el grafo.
- */
-export const KIND_COLORS: Record<string, string> = {
-  domain: "#c9c6c1",
-  subdomain: "#8f9a86",
-  ip: "#7c8fa6",
-  organization: "#b08a4e",
-  registrar: "#c47a52",
-  netblock: "#5f7f8a",
-  asn: "#8a7aa6",
-  certificate: "#6f9a8f",
-  certificate_authority: "#a6875f",
-  email: "#9a7f9a",
-  breach: "#a65f5f",
-  document: "#7f8f6a",
-  malware: "#c0444b",
-};
-export const DEFAULT_NODE = "#8e8c88";
+import { nodeCategory } from "../../lib/categories";
+import type { GraphData } from "../../lib/types";
+import { type GraphPalette, readGraphPalette } from "./palette";
 
 /** Categoría visual del nodo: su papel si lo tiene, si no su tipo. */
-export function nodeCategory(node: Pick<GraphNode, "kind" | "role">): string {
-  return node.role ?? node.kind;
-}
-
-export function nodeColor(category: string): string {
-  return KIND_COLORS[category] ?? DEFAULT_NODE;
-}
-export const EDGE_OBSERVED = "#3a3b40";
-export const EDGE_CORROBORATED = "#8e8c88";
-export const EDGE_INFERRED = "#7f74a8";
-export const EDGE_DISPUTED = "#a6875f";
+export { nodeCategory } from "../../lib/categories";
 
 /** Estados de relación que se pueden filtrar en el mapa. */
 export const EDGE_STATUSES = [
@@ -59,13 +30,6 @@ function seed(id: string): [number, number] {
 
 export type Positions = Record<string, [number, number]>;
 
-function edgeColor(status: string): string {
-  if (status === "disputed") return EDGE_DISPUTED;
-  if (status === "inferred") return EDGE_INFERRED;
-  if (status === "corroborated" || status === "analyst_verified") return EDGE_CORROBORATED;
-  return EDGE_OBSERVED;
-}
-
 /**
  * Construye el grafo. Con `previous`, los nodos que ya tenían posición la conservan y solo se
  * colocan los nuevos (junto a un vecino ya colocado): expandir un nodo no reordena el mapa.
@@ -73,8 +37,10 @@ function edgeColor(status: string): string {
 export function buildGraph(
   data: GraphData,
   previous: Positions = {},
-  options: { layout?: boolean } = {},
+  options: { layout?: boolean; palette?: GraphPalette } = {},
 ): Graph {
+  // Colores del tema aplicado; la vista los vuelve a aplicar si cambia el tema.
+  const palette = options.palette ?? readGraphPalette();
   // Multigrafo: entre dos entidades puede haber varias relaciones de tipos distintos.
   const graph = new Graph({ multi: true, type: "directed" });
   for (const node of data.nodes) {
@@ -93,8 +59,8 @@ export function buildGraph(
       x,
       y,
       fixed: known !== undefined,
-      baseColor: nodeColor(category),
-      color: nodeColor(category),
+      baseColor: palette.node(category),
+      color: palette.node(category),
       size: 4,
     });
   }
@@ -109,8 +75,8 @@ export function buildGraph(
       ruleId: edge.ruleId,
       firstSeen: edge.firstSeen,
       lastSeen: edge.lastSeen,
-      baseColor: edgeColor(edge.status),
-      color: edgeColor(edge.status),
+      baseColor: palette.edge(edge.status),
+      color: palette.edge(edge.status),
       baseSize: corroborated ? 1.6 : 0.8,
       size: corroborated ? 1.6 : 0.8,
     });

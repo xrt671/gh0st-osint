@@ -91,8 +91,8 @@ export function EmailForm({
           spellCheck={false}
           autoComplete="off"
           aria-invalid={Boolean(targetError)}
-          className={`h-9 w-full rounded border bg-bg px-3 font-mono text-[13px] outline-none focus:border-text-muted/60 ${
-            targetError ? "border-accent-hover" : "border-border"
+          className={`h-9 w-full rounded border bg-field px-3 font-mono text-[13px] outline-none focus:border-text-muted focus:ring-2 focus:ring-text-muted/15 ${
+            targetError ? "border-danger" : "border-border"
           }`}
         />
         <p className="text-[11px] text-text-muted">{t("email.input.hint")}</p>
@@ -119,7 +119,7 @@ export function EmailForm({
             <label
               key={step}
               className={`flex gap-2.5 rounded border border-border px-2.5 py-2 ${
-                blocked || noKey ? "opacity-60" : "cursor-pointer hover:border-text-muted/40"
+                blocked || noKey ? "opacity-60" : "cursor-pointer hover:border-border-strong"
               }`}
             >
               <input
@@ -127,7 +127,7 @@ export function EmailForm({
                 checked={!blocked && !noKey && request[key]}
                 disabled={disabled}
                 onChange={(e) => onRequestChange({ ...request, [key]: e.target.checked })}
-                className="mt-0.5 accent-[var(--color-accent)]"
+                className="mt-0.5"
               />
               <span className="min-w-0">
                 <span className="block text-[13px]">{t(`domain.step.${step}`)}</span>
@@ -137,7 +137,7 @@ export function EmailForm({
                 <span className="mt-0.5 flex items-center gap-1 text-[11px] text-text-muted">
                   {blocked ? (
                     <>
-                      <Ban aria-hidden className="size-3 text-accent-hover" />
+                      <Ban aria-hidden className="size-3 text-danger" />
                       {t("domain.blocked", { profile: t(`opsec.${profile}`) })}
                     </>
                   ) : (

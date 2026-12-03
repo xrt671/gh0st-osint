@@ -114,3 +114,29 @@ test("el detalle de la investigación muestra sus pestañas", async ({ page }) =
   await expect(page.getByText(/Historial íntegro/)).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("el tema se cambia al momento en Settings y se mantiene al volver a abrir", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await installTauriMock(page);
+  await page.goto("/#/settings");
+  const html = page.locator("html");
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  expect(await background()).toBe("rgb(11, 13, 16)");
+
+  // Se pulsa la tarjeta, como hace el usuario (el radio está oculto visualmente).
+  await page.getByText("Claro", { exact: true }).click();
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await expect.poll(background).toBe("rgb(244, 245, 247)");
+  const native = (await calls(page)).filter((c) => c.cmd === "set_appearance");
+  expect(native.at(-1)?.args).toEqual({ theme: "light" });
+
+  // Al volver a abrir, el primer pintado ya es claro (lo fija theme-init.js antes que React).
+  await page.reload();
+  const first = await page.evaluate(() => document.documentElement.dataset.theme);
+  expect(first).toBe("light");
+  await expect(page.getByRole("radio", { name: /Claro/ })).toBeChecked();
+  expect(errors).toEqual([]);
+});

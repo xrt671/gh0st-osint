@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import type Sigma from "sigma";
+import { useResolvedTheme } from "../../app/useResolvedTheme";
 import { useI18n } from "../../i18n";
 import type { GraphData } from "../../lib/types";
 import type { GraphFilters, Visible } from "./filters";
@@ -21,14 +22,7 @@ import {
   positionsOf,
   WORKER_LAYOUT_MIN_NODES,
 } from "./model";
-
-export { KIND_COLORS } from "./model";
-
-const ACCENT = "#a3262d";
-const PATH = "#d9a441";
-const DIM_NODE = "#2a2b30";
-const DIM_EDGE = "#1f2024";
-const BACKGROUND = "#0d0e10";
+import { type GraphPalette, readGraphPalette } from "./palette";
 
 export interface CameraSnapshot {
   x: number;
@@ -94,6 +88,15 @@ export const GraphView = forwardRef<GraphHandle, Props>(function GraphView(
   const callbacks = useRef({ onSelect, onSelectEdge, onUnavailable });
   callbacks.current = { onSelect, onSelectEdge, onUnavailable };
   const lastLayout = useRef(layoutVersion);
+  const theme = useResolvedTheme();
+  // Colores del tema aplicado. Se leen en un efecto: `ThemeSync` ya ha fijado el tema.
+  const [palette, setPalette] = useState<GraphPalette | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `theme` obliga a releer los tokens.
+  useEffect(() => {
+    setPalette(readGraphPalette());
+  }, [theme]);
+  // Cámara al recrear el renderizador por un cambio de tema: el mapa no se mueve.
+  const keptCamera = useRef<{ graph: Graph; camera: CameraSnapshot } | null>(null);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` fuerza la reconstrucción.
   const graph = useMemo(() => {
@@ -151,7 +154,7 @@ export const GraphView = forwardRef<GraphHandle, Props>(function GraphView(
 
   useEffect(() => {
     const element = container.current;
-    if (!element || laidOut !== graph) return;
+    if (!element || laidOut !== graph || !palette) return;
     let instance: Sigma | null = null;
     let disposed = false;
     // Sigma se carga bajo demanda: usa WebGL y solo hace falta al mostrar el grafo.
@@ -174,11 +177,11 @@ export const GraphView = forwardRef<GraphHandle, Props>(function GraphView(
             nodes: [
               DEFAULT_STYLES.nodes,
               {
-                labelColor: "#e6e4e1",
+                labelColor: palette.label,
                 labelFont: "Inter Variable, system-ui, sans-serif",
                 labelSize: 11,
-                backdropColor: "#1c1d20",
-                backdropShadowColor: "rgba(0, 0, 0, 0.6)",
+                backdropColor: palette.labelBackground,
+                backdropShadowColor: "rgba(0, 0, 0, 0.25)",
               },
               // Seleccionado, en la ruta o vecino del nodo bajo el ratón: rótulo siempre visible.
               { labelVisibility: { attribute: "labelVisibility", defaultValue: "auto" } },
@@ -194,10 +197,13 @@ export const GraphView = forwardRef<GraphHandle, Props>(function GraphView(
         });
         instance.on("enterNode", ({ node }) => setHovered(node));
         instance.on("leaveNode", () => setHovered(null));
-        if (pendingCamera.current) {
-          instance.getCamera().setState(pendingCamera.current);
+        const kept = keptCamera.current?.graph === graph ? keptCamera.current.camera : null;
+        const camera = pendingCamera.current ?? kept;
+        if (camera) {
+          instance.getCamera().setState(camera);
           pendingCamera.current = null;
         }
+        keptCamera.current = null;
         setRenderer(instance);
       })
       .catch(() => {
@@ -205,14 +211,15 @@ export const GraphView = forwardRef<GraphHandle, Props>(function GraphView(
       });
     return () => {
       disposed = true;
+      if (instance) keptCamera.current = { graph, camera: { ...instance.getCamera().getState() } };
       instance?.kill();
       setRenderer(null);
     };
-  }, [graph, laidOut, pendingCamera]);
+  }, [graph, laidOut, pendingCamera, palette]);
 
   // Filtros, selección, ruta y vecinos del nodo bajo el ratón, sin reconstruir el grafo.
   useEffect(() => {
-    if (!renderer) return;
+    if (!renderer || !palette) return;
     const pathNodes = new Set(path?.nodes ?? []);
     const pathEdges = new Set(path?.edges ?? []);
     const hover = hovered && visible.nodes.has(hovered) ? hovered : null;
@@ -223,12 +230,12 @@ export const GraphView = forwardRef<GraphHandle, Props>(function GraphView(
       (visible.nodes.has(node) ? shown : hidden).push(node);
       const color =
         node === selected
-          ? ACCENT
+          ? palette.selected
           : pathNodes.has(node)
-            ? PATH
+            ? palette.path
             : near && !near.has(node)
-              ? DIM_NODE
-              : (attrs.baseColor as string);
+              ? palette.dimNode
+              : palette.node(attrs.category as string);
       graph.mergeNodeAttributes(node, {
         color,
         labelVisibility:
@@ -249,17 +256,17 @@ export const GraphView = forwardRef<GraphHandle, Props>(function GraphView(
       graph.mergeEdgeAttributes(edge, {
         color: highlighted
           ? edge === selectedEdge
-            ? ACCENT
-            : PATH
+            ? palette.selected
+            : palette.path
           : dimmed
-            ? DIM_EDGE
-            : (attrs.baseColor as string),
+            ? palette.dimEdge
+            : palette.edge(attrs.status as string),
         size: highlighted ? 2.5 : (attrs.baseSize as number),
       });
     });
     renderer.setEdgesState(shownEdges, { isHidden: false });
     renderer.setEdgesState(hiddenEdges, { isHidden: true });
-  }, [renderer, graph, visible, selected, selectedEdge, path, hovered]);
+  }, [renderer, graph, visible, selected, selectedEdge, path, hovered, palette]);
 
   useImperativeHandle(
     ref,
@@ -287,7 +294,7 @@ export const GraphView = forwardRef<GraphHandle, Props>(function GraphView(
               resolve(null);
               return;
             }
-            ctx.fillStyle = BACKGROUND;
+            ctx.fillStyle = palette?.background ?? readGraphPalette().background;
             ctx.fillRect(0, 0, out.width, out.height);
             for (const layer of layers) ctx.drawImage(layer, 0, 0, out.width, out.height);
             resolve(out.toDataURL("image/png").split(",")[1] ?? null);
@@ -307,11 +314,11 @@ export const GraphView = forwardRef<GraphHandle, Props>(function GraphView(
       },
       positions: () => positionsOf(graph),
     }),
-    [renderer, graph],
+    [renderer, graph, palette],
   );
 
   return (
-    <div className="relative h-full w-full">
+    <div className="relative h-full w-full bg-graph-bg">
       <div ref={container} className="h-full w-full" data-testid="graph-canvas" />
       {laidOut !== graph && (
         <p

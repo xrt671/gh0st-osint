@@ -132,7 +132,7 @@ function Row({
         <p className="mt-0.5 truncate text-[12px] text-text-muted">{investigation.objective}</p>
         {missing && (
           <p className="mt-1 flex items-center gap-1 text-[12px] text-text">
-            <FileWarning aria-hidden className="size-3.5 text-accent-hover" />
+            <FileWarning aria-hidden className="size-3.5 text-danger" />
             {t("inv.list.fileMissing")}
           </p>
         )}

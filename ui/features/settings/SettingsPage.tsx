@@ -7,6 +7,7 @@ import { ApiKeysSettings } from "./ApiKeysSettings";
 import { CustomSourcesSettings } from "./CustomSourcesSettings";
 import { GeoSettings } from "./GeoSettings";
 import { NetworkSettingsForm } from "./NetworkSettingsForm";
+import { ThemeSettings } from "./ThemeSettings";
 import { UpdateSettings } from "./UpdateSettings";
 
 const SECTION = SECTIONS[12];
@@ -33,7 +34,7 @@ export function SettingsPage() {
             id="language"
             value={language}
             onChange={(e) => setLanguage(e.target.value as Language)}
-            className="h-8 rounded border border-border bg-bg px-2 text-[13px] outline-none focus:border-text-muted/60"
+            className="h-8 rounded border border-border bg-field px-2 text-[13px] text-text outline-none hover:border-border-strong focus:border-text-muted"
           >
             {LANGUAGES.map((lang) => (
               <option key={lang} value={lang}>
@@ -42,6 +43,10 @@ export function SettingsPage() {
             ))}
           </select>
         </div>
+      </Group>
+
+      <Group title={t("settings.appearance")}>
+        <ThemeSettings />
       </Group>
 
       <Group title={t("settings.network")}>
@@ -78,8 +83,8 @@ export function SettingsPage() {
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mb-6 rounded-md border border-border bg-surface-1">
-      <h2 className="border-b border-border px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.16em] text-text-muted">
+    <section className="panel mb-6">
+      <h2 className="border-b border-border px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-text-muted">
         {title}
       </h2>
       {children}

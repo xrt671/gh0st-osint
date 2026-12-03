@@ -20,12 +20,12 @@ export function TopBar() {
         <PanelLeft className="size-4" />
       </IconButton>
 
-      <span className="min-w-40 text-[13px] text-text-muted">{section?.label ?? ""}</span>
+      <span className="min-w-40 text-[13px] font-medium text-text">{section?.label ?? ""}</span>
 
       <button
         type="button"
         onClick={() => setPaletteOpen(true)}
-        className="mx-auto flex h-8 w-[420px] min-w-0 items-center gap-2 rounded border border-border bg-bg px-3 text-[13px] text-text-muted hover:border-text-muted/40"
+        className="mx-auto flex h-8 w-[420px] min-w-0 items-center gap-2 rounded border border-border bg-field px-3 text-[13px] text-text-muted transition-colors hover:border-border-strong hover:text-text"
       >
         <Search aria-hidden className="size-3.5" />
         <span className="flex-1 truncate text-left">{t("shell.search")}</span>
@@ -39,7 +39,7 @@ export function TopBar() {
           title={t("shell.activeInvestigation", { name: active.name })}
           className="flex max-w-56 items-center gap-1.5 truncate text-[12px] text-text hover:underline"
         >
-          <FolderOpen aria-hidden className="size-3.5 shrink-0 text-text-muted" />
+          <FolderOpen aria-hidden className="size-3.5 shrink-0 text-accent-ink" />
           <span className="truncate">{active.name}</span>
         </Link>
       ) : (
@@ -84,7 +84,7 @@ function IconButton({
       aria-pressed={pressed}
       title={label}
       onClick={onClick}
-      className="flex size-8 shrink-0 items-center justify-center rounded text-text-muted hover:bg-surface-2 hover:text-text"
+      className="flex size-8 shrink-0 items-center justify-center rounded text-text-muted transition-colors hover:bg-surface-2 hover:text-text aria-pressed:text-text"
     >
       {children}
     </button>

@@ -171,7 +171,9 @@ function TabButton({
       aria-selected={selected}
       onClick={() => onSelect(id)}
       className={`-mb-px border-b-2 px-3 py-2 text-[13px] ${
-        selected ? "border-accent text-text" : "border-transparent text-text-muted hover:text-text"
+        selected
+          ? "border-accent font-medium text-text"
+          : "border-transparent text-text-muted hover:text-text"
       }`}
     >
       {t(label)}

@@ -24,7 +24,7 @@ function EngineIndicator() {
     const message = engine.error.message || t("engine.unknownError");
     return (
       <span role="alert" className="truncate text-text" title={message}>
-        <span aria-hidden className="mr-1.5 inline-block size-1.5 rounded-full bg-accent-hover" />
+        <span aria-hidden className="mr-1.5 inline-block size-1.5 rounded-full bg-danger" />
         {t("engine.error", { message })}
       </span>
     );
@@ -33,7 +33,7 @@ function EngineIndicator() {
   const info = engine.data;
   return (
     <span title={`${info.dataDir}\n${info.logDir}`}>
-      <span aria-hidden className="mr-1.5 inline-block size-1.5 rounded-full bg-text-muted" />
+      <span aria-hidden className="mr-1.5 inline-block size-1.5 rounded-full bg-success" />
       {t("engine.ready", {
         version: info.version,
         profile: info.buildProfile,

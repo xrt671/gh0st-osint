@@ -6,6 +6,8 @@ import type { InvokeOptions } from "@tauri-apps/api/core";
 /** Commands */
 export const commands = {
 	appInfo: (options?: InvokeOptions) => typedError<AppInfo, AppError_Serialize>(__TAURI_INVOKE("app_info", undefined, options)),
+	/**  Guarda la preferencia de tema y la aplica a todas las ventanas abiertas. */
+	setAppearance: (theme: ThemePreference, options?: InvokeOptions) => typedError<null, AppError_Serialize>(__TAURI_INVOKE("set_appearance", { theme }, options)),
 	/**  Comprueba si hay una versión nueva. `None` si la instalada es la última. */
 	checkForUpdate: (options?: InvokeOptions) => typedError<UpdateInfo_Serialize | null, AppError_Serialize>(__TAURI_INVOKE("check_for_update", undefined, options)),
 	/**
@@ -1639,6 +1641,10 @@ export type SupportView_Serialize = {
 	method: string,
 	artifactId: string | null,
 };
+
+export type ThemePreference = "light" | 
+/**  El aspecto de siempre: también sin preferencia guardada. */
+"dark" | "system";
 
 /**  Indicador de la investigación que se puede consultar (IP, dominio, archivo o hash). */
 export type ThreatListItem = ThreatListItem_Serialize | ThreatListItem_Deserialize;

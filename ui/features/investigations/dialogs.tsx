@@ -104,7 +104,7 @@ export function DeleteDialog({
           aria-label={t("inv.delete.confirmLabel")}
           value={confirmation}
           onChange={(e) => setConfirmation(e.target.value)}
-          className="h-9 w-full rounded border border-border bg-bg px-3 text-[13px] outline-none focus:border-text-muted/60"
+          className="h-9 w-full rounded border border-border bg-field px-3 text-[13px] outline-none focus:border-text-muted focus:ring-2 focus:ring-text-muted/15"
         />
       </div>
       {remove.error && <Notice tone="error">{message(remove.error)}</Notice>}

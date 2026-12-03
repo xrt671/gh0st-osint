@@ -91,7 +91,7 @@ export function InvestigationForm(props: Props) {
             className={`flex cursor-pointer gap-3 rounded border px-3 py-2.5 ${
               values.opsecProfile === profile
                 ? "border-text-muted/60 bg-surface-2"
-                : "border-border hover:border-text-muted/30"
+                : "border-border hover:border-border-strong"
             }`}
           >
             <input
@@ -100,7 +100,7 @@ export function InvestigationForm(props: Props) {
               value={profile}
               checked={values.opsecProfile === profile}
               onChange={() => set("opsecProfile", profile)}
-              className="mt-1 accent-[var(--color-accent)]"
+              className="mt-1"
             />
             <span>
               <span className="block text-[13px] font-medium">{t(`opsec.${profile}`)}</span>

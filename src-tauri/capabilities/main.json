@@ -8,6 +8,7 @@
   "permissions": [
     "core:default",
     "allow-app-info",
+    "allow-set-appearance",
     "allow-check-for-update",
     "allow-install-update",
     "allow-open-view-window",

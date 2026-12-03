@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { buildGraph, DEFAULT_NODE, KIND_COLORS } from "../features/graph/model";
+import { buildGraph } from "../features/graph/model";
+import type { GraphPalette } from "../features/graph/palette";
+import { entityToken, NEUTRAL_TOKEN } from "./categories";
 import { type JobState, reduceJobEvent } from "./job";
 import type { GraphEdge, GraphNode } from "./types";
 
@@ -124,16 +126,25 @@ describe("buildGraph", () => {
   });
 
   it("colorea por papel y admite tipos sin color propio", () => {
-    const graph = buildGraph({
-      nodes: [
-        node("s", "domain", "www.example.com", "subdomain"),
-        node("p", "phone", "+34600000000"),
-      ],
-      edges: [edge("e", "s", "p", "uses_phone")],
-      truncated: false,
-    });
-    expect(graph.getNodeAttribute("s", "color")).toBe(KIND_COLORS.subdomain);
-    expect(graph.getNodeAttribute("p", "color")).toBe(DEFAULT_NODE);
+    // Paleta que devuelve el token pedido: comprueba qué color del tema recibe cada nodo.
+    const palette = {
+      node: (category: string) => entityToken(category),
+      edge: (status: string) => status,
+    } as GraphPalette;
+    const graph = buildGraph(
+      {
+        nodes: [
+          node("s", "domain", "www.example.com", "subdomain"),
+          node("p", "phone", "+34600000000"),
+        ],
+        edges: [edge("e", "s", "p", "uses_phone")],
+        truncated: false,
+      },
+      {},
+      { palette },
+    );
+    expect(graph.getNodeAttribute("s", "color")).toBe("--cat-domain-alt");
+    expect(graph.getNodeAttribute("p", "color")).toBe(NEUTRAL_TOKEN);
   });
 
   it("la disposición inicial es determinista", () => {

@@ -187,7 +187,7 @@ export function MetadataResults({
               const labelKey = `metadata.finding.${kind}`;
               return (
                 <li key={`${kind}:${f.value}`} className="flex items-start gap-2 text-[13px]">
-                  <Icon aria-hidden className="mt-0.5 size-3.5 shrink-0 text-accent-hover" />
+                  <Icon aria-hidden className="mt-0.5 size-3.5 shrink-0 text-danger" />
                   <span className="shrink-0 text-text-muted">
                     {hasKey(labelKey) ? t(labelKey) : kind}
                   </span>

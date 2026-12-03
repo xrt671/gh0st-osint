@@ -64,10 +64,10 @@ function Status({ ok, label }: { ok: boolean; label: string }) {
   return (
     <span
       className={`inline-flex items-center gap-1 rounded border px-1.5 py-px text-[11px] ${
-        ok ? "border-border text-text-muted" : "border-accent-hover/70 text-text"
+        ok ? "border-border text-text-muted" : "border-danger/60 text-text"
       }`}
     >
-      <Icon aria-hidden className={`size-3 ${ok ? "" : "text-accent-hover"}`} />
+      <Icon aria-hidden className={`size-3 ${ok ? "" : "text-danger"}`} />
       {label}
     </span>
   );
