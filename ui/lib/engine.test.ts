@@ -24,7 +24,13 @@ describe("call", () => {
   it("convierte el error tipado en EngineError con su código y campo", async () => {
     const result = Promise.resolve({
       status: "error" as const,
-      error: { code: "invalid_input" as const, message: "x", field: "name", reason: "empty" },
+      error: {
+        code: "invalid_input" as const,
+        message: "x",
+        field: "name",
+        reason: "empty",
+        detail: null,
+      },
     });
     const error = await call(result).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(EngineError);

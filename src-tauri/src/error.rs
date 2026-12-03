@@ -39,6 +39,11 @@ pub enum ErrorCode {
     Update,
     /// Esta instalación se actualiza con el gestor de paquetes del sistema (p. ej. AUR).
     UpdateManaged,
+    /// La copia de GH0ST en ejecución no es la que instaló el paquete: actualizar el paquete no
+    /// cambiaría la que el usuario abre. `detail` lleva la ruta en ejecución.
+    UpdateOtherCopy,
+    /// El instalador terminó, pero la versión instalada no es la nueva.
+    UpdateNotApplied,
 }
 
 #[derive(Debug, Clone, Serialize, specta::Type, thiserror::Error)]
@@ -51,6 +56,8 @@ pub struct AppError {
     pub field: Option<String>,
     /// Motivo de validación (`empty`, `too_long`, `control_characters`).
     pub reason: Option<String>,
+    /// Dato para el mensaje traducido (p. ej. una ruta), sin información sensible.
+    pub detail: Option<String>,
 }
 
 impl AppError {
@@ -60,6 +67,7 @@ impl AppError {
             message: message.into(),
             field: None,
             reason: None,
+            detail: None,
         }
     }
 
@@ -73,6 +81,27 @@ impl AppError {
 
     pub fn update(message: &str) -> Self {
         Self::new(ErrorCode::Update, message)
+    }
+
+    pub fn update_other_copy(running: &std::path::Path) -> Self {
+        let mut error = Self::new(
+            ErrorCode::UpdateOtherCopy,
+            format!(
+                "GH0ST se está ejecutando desde {}, que no es la copia instalada por el paquete",
+                running.display()
+            ),
+        );
+        error.detail = Some(running.display().to_string());
+        error
+    }
+
+    pub fn update_not_applied(expected: &str) -> Self {
+        let mut error = Self::new(
+            ErrorCode::UpdateNotApplied,
+            format!("La versión {expected} no quedó instalada"),
+        );
+        error.detail = Some(expected.to_owned());
+        error
     }
 
     pub fn update_managed() -> Self {
@@ -91,6 +120,7 @@ impl AppError {
             message,
             field: Some(field.to_owned()),
             reason,
+            detail: None,
         }
     }
 
@@ -162,6 +192,7 @@ impl From<StoreError> for AppError {
                     message,
                     field: Some(v.field.to_owned()),
                     reason,
+                    detail: None,
                 }
             }
             StoreError::InvalidViewState => Self::invalid("state", "invalid", message),
@@ -197,7 +228,8 @@ mod tests {
         assert_eq!(
             json,
             Some(serde_json::json!({
-                "code": "not_found", "message": "no existe", "field": null, "reason": null
+                "code": "not_found", "message": "no existe", "field": null, "reason": null,
+                "detail": null
             }))
         );
     }

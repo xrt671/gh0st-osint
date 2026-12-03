@@ -787,6 +787,10 @@ export const en: Messages = {
   "error.update":
     "The update could not be checked or installed. Check the connection or the proxy.",
   "error.update_managed": "This installation is updated by the system package manager.",
+  "error.update_other_copy":
+    "Nothing was installed: GH0ST is running from {detail}, which is not the copy the package installed (/usr/bin/gh0st). Updating the package would not change the one you are opening. Open GH0ST from the applications menu or with /usr/bin/gh0st and try again, or delete that other copy.",
+  "error.update_not_applied":
+    "The installer finished, but version {detail} was not installed. Try installing the package by hand from the GitHub releases page.",
   "settings.update": "Updates",
   "settings.update.version": "Version",
   "settings.update.hint":
@@ -796,6 +800,8 @@ export const en: Messages = {
   "update.later": "Later",
   "settings.update.managed":
     "This installation is updated by the system package manager (for example, AUR).",
+  "settings.update.unpackaged":
+    "This copy does not come from an official installer (built by hand or in development), so it does not update itself. Download the new version from GitHub.",
   "settings.update.check": "Check for updates",
   "settings.update.checking": "Checking…",
   "settings.update.upToDate": "You have the latest version.",

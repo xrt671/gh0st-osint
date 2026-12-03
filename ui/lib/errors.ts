@@ -13,7 +13,7 @@ export function useErrorMessage(): (error: unknown) => string {
         if (hasKey(key)) return t(key);
       }
       const key = `error.${error.code}`;
-      return hasKey(key) ? t(key) : error.message;
+      return hasKey(key) ? t(key, { detail: error.detail ?? "" }) : error.message;
     },
     [t],
   );

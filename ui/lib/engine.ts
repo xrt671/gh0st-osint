@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { type AppInfo, commands, type DetachableView } from "../bindings";
+import { type AppInfo_Serialize as AppInfo, commands, type DetachableView } from "../bindings";
 import type { AppError } from "./types";
 
 /**
@@ -11,6 +11,8 @@ export class EngineError extends Error {
   readonly code: AppError["code"];
   readonly field: string | null;
   readonly reason: string | null;
+  /** Dato para el mensaje traducido (una ruta, una versión). */
+  readonly detail: string | null;
 
   constructor(error: unknown) {
     const appError = asAppError(error);
@@ -19,6 +21,7 @@ export class EngineError extends Error {
     this.code = appError?.code ?? "internal";
     this.field = appError?.field ?? null;
     this.reason = appError?.reason ?? null;
+    this.detail = appError?.detail ?? null;
   }
 }
 

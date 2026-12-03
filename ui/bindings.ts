@@ -5,14 +5,14 @@ import type { InvokeOptions } from "@tauri-apps/api/core";
 
 /** Commands */
 export const commands = {
-	appInfo: (options?: InvokeOptions) => typedError<AppInfo, AppError_Serialize>(__TAURI_INVOKE("app_info", undefined, options)),
+	appInfo: (options?: InvokeOptions) => typedError<AppInfo_Serialize, AppError_Serialize>(__TAURI_INVOKE("app_info", undefined, options)),
 	/**  Guarda la preferencia de tema y la aplica a todas las ventanas abiertas. */
 	setAppearance: (theme: ThemePreference, options?: InvokeOptions) => typedError<null, AppError_Serialize>(__TAURI_INVOKE("set_appearance", { theme }, options)),
 	/**  Comprueba si hay una versión nueva. `None` si la instalada es la última. */
 	checkForUpdate: (options?: InvokeOptions) => typedError<UpdateInfo_Serialize | null, AppError_Serialize>(__TAURI_INVOKE("check_for_update", undefined, options)),
 	/**
-	 *  Descarga, verifica la firma e instala la actualización comprobada. Después reinicia GH0ST
-	 *  (en Windows el instalador cierra la aplicación por sí mismo).
+	 *  Descarga, verifica la firma e instala la actualización comprobada, comprueba que quedó
+	 *  instalada y reinicia GH0ST (en Windows el instalador cierra la aplicación por sí mismo).
 	 */
 	installUpdate: (options?: InvokeOptions) => typedError<null, AppError_Serialize>(__TAURI_INVOKE("install_update", undefined, options)),
 	/**
@@ -190,6 +190,8 @@ export type AppError_Deserialize = {
 	field?: string | null,
 	/**  Motivo de validación (`empty`, `too_long`, `control_characters`). */
 	reason?: string | null,
+	/**  Dato para el mensaje traducido (p. ej. una ruta), sin información sensible. */
+	detail?: string | null,
 };
 
 export type AppError_Serialize = {
@@ -199,9 +201,13 @@ export type AppError_Serialize = {
 	field: string | null,
 	/**  Motivo de validación (`empty`, `too_long`, `control_characters`). */
 	reason: string | null,
+	/**  Dato para el mensaje traducido (p. ej. una ruta), sin información sensible. */
+	detail: string | null,
 };
 
-export type AppInfo = {
+export type AppInfo = AppInfo_Serialize | AppInfo_Deserialize;
+
+export type AppInfo_Deserialize = {
 	name: string,
 	version: string,
 	buildProfile: BuildProfile,
@@ -209,8 +215,22 @@ export type AppInfo = {
 	arch: string,
 	dataDir: string,
 	logDir: string,
-	/**  `false` en paquetes de distribuciones (AUR), que se actualizan con su gestor. */
+	/**  `false` si esta copia no se actualiza sola; `updater_block` dice por qué. */
 	updaterEnabled: boolean,
+	updaterBlock?: UpdaterBlock | null,
+};
+
+export type AppInfo_Serialize = {
+	name: string,
+	version: string,
+	buildProfile: BuildProfile,
+	os: string,
+	arch: string,
+	dataDir: string,
+	logDir: string,
+	/**  `false` si esta copia no se actualiza sola; `updater_block` dice por qué. */
+	updaterEnabled: boolean,
+	updaterBlock: UpdaterBlock | null,
 };
 
 export type ArtifactView = {
@@ -620,7 +640,14 @@ export type ErrorCode =
 /**  No se pudo comprobar, descargar o verificar una actualización. */
 "update" | 
 /**  Esta instalación se actualiza con el gestor de paquetes del sistema (p. ej. AUR). */
-"update_managed";
+"update_managed" | 
+/**
+ *  La copia de GH0ST en ejecución no es la que instaló el paquete: actualizar el paquete no
+ *  cambiaría la que el usuario abre. `detail` lleva la ruta en ejecución.
+ */
+"update_other_copy" | 
+/**  El instalador terminó, pero la versión instalada no es la nueva. */
+"update_not_applied";
 
 /**  Por qué un módulo aplicable no se puede lanzar sobre esta entidad. */
 export type ExpansionBlock = 
@@ -1775,6 +1802,13 @@ export type UpdateInfo_Serialize = {
 	/**  Notas de la versión, como texto. */
 	notes: string | null,
 };
+
+/**  Por qué esta copia no se actualiza sola. */
+export type UpdaterBlock = 
+/**  Paquete de una distribución (AUR): lo actualiza su gestor. */
+"managed" | 
+/**  Binario que no viene de un instalador oficial (compilado a mano o en desarrollo). */
+"unpackaged";
 
 /* Tauri Specta runtime */
 async function typedError<T, E>(result: Promise<T>): Promise<{ status: "ok"; data: T } | { status: "error"; error: E }> {

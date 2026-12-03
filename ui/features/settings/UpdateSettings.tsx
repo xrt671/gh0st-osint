@@ -33,7 +33,13 @@ export function UpdateSettings() {
       </dl>
 
       {info && !info.updaterEnabled ? (
-        <p className="text-[12px] text-text-muted">{t("settings.update.managed")}</p>
+        <p className="text-[12px] text-text-muted">
+          {t(
+            info.updaterBlock === "unpackaged"
+              ? "settings.update.unpackaged"
+              : "settings.update.managed",
+          )}
+        </p>
       ) : (
         <>
           <label className="flex cursor-pointer items-start gap-2.5">

@@ -805,6 +805,10 @@ export const es = {
   "error.update":
     "No se pudo comprobar o instalar la actualización. Revisa la conexión o el proxy.",
   "error.update_managed": "Esta instalación se actualiza con el gestor de paquetes del sistema.",
+  "error.update_other_copy":
+    "No se ha instalado nada: GH0ST se está ejecutando desde {detail}, que no es la copia instalada por el paquete (/usr/bin/gh0st). Actualizar el paquete no cambiaría la que estás abriendo. Abre GH0ST desde el menú de aplicaciones o con /usr/bin/gh0st y vuelve a intentarlo, o borra esa otra copia.",
+  "error.update_not_applied":
+    "El instalador terminó, pero la versión {detail} no quedó instalada. Prueba a instalar el paquete a mano desde la página de versiones de GitHub.",
   "settings.update": "Actualizaciones",
   "settings.update.version": "Versión",
   "settings.update.hint":
@@ -814,6 +818,8 @@ export const es = {
   "update.later": "Más tarde",
   "settings.update.managed":
     "Esta instalación se actualiza con el gestor de paquetes del sistema (por ejemplo, AUR).",
+  "settings.update.unpackaged":
+    "Esta copia no viene de un instalador oficial (compilada a mano o en desarrollo), así que no se actualiza sola. Descarga la versión nueva desde GitHub.",
   "settings.update.check": "Buscar actualizaciones",
   "settings.update.checking": "Buscando…",
   "settings.update.upToDate": "Tienes la última versión.",

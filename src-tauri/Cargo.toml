@@ -39,4 +39,8 @@ tauri-plugin-dialog = "2.9"
 # Sin `system-proxy`: la comprobación sale por el proxy de Settings o directa, como el resto.
 tauri-plugin-updater = { version = "2.14", default-features = false, features = ["rustls-tls", "zip"] }
 time.workspace = true
+sha2.workspace = true
 
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -92,7 +92,7 @@ describe("actualizaciones", () => {
     commands.checkForUpdate.mockReturnValue(
       Promise.resolve({
         status: "error",
-        error: { code: "update", message: "sin red", field: null, reason: null },
+        error: { code: "update", message: "sin red", field: null, reason: null, detail: null },
       }) as never,
     );
     await renderApp("/");
@@ -101,9 +101,49 @@ describe("actualizaciones", () => {
   });
 
   it("en paquetes de distribuciones remite al gestor de paquetes", async () => {
-    commands.appInfo.mockReturnValue(ok({ ...appInfo, updaterEnabled: false }));
+    commands.appInfo.mockReturnValue(
+      ok({ ...appInfo, updaterEnabled: false, updaterBlock: "managed" }),
+    );
     await renderApp("/settings");
     expect(await screen.findByText(/se actualiza con el gestor de paquetes/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Buscar actualizaciones" })).toBeNull();
+    expect(commands.checkForUpdate).not.toHaveBeenCalled();
+  });
+
+  it("si se ejecuta otra copia, dice cuál y no da la actualización por instalada", async () => {
+    const user = userEvent.setup();
+    commands.checkForUpdate.mockReturnValue(
+      ok({ currentVersion: "0.1.0", version: "0.2.0", date: null, notes: null }),
+    );
+    commands.installUpdate.mockReturnValue(
+      Promise.resolve({
+        status: "error",
+        error: {
+          code: "update_other_copy",
+          message: "x",
+          field: null,
+          reason: null,
+          detail: "/home/ana/gh0st/target/release/gh0st",
+        },
+      }) as never,
+    );
+    await renderApp("/settings");
+    await user.click(await screen.findByRole("button", { name: "Buscar actualizaciones" }));
+    await user.click(await screen.findByRole("button", { name: "Instalar y reiniciar" }));
+    expect(
+      await screen.findByText(
+        /se está ejecutando desde \/home\/ana\/gh0st\/target\/release\/gh0st/,
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText("Versión 0.2.0 disponible.")).toBeTruthy();
+  });
+
+  it("una copia sin instalador oficial no se actualiza sola", async () => {
+    commands.appInfo.mockReturnValue(
+      ok({ ...appInfo, updaterEnabled: false, updaterBlock: "unpackaged" }),
+    );
+    await renderApp("/settings");
+    expect(await screen.findByText(/no viene de un instalador oficial/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Buscar actualizaciones" })).toBeNull();
     expect(commands.checkForUpdate).not.toHaveBeenCalled();
   });

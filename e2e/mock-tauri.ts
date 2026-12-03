@@ -71,6 +71,7 @@ export async function installTauriMock(page: Page, options: MockOptions = {}) {
           dataDir: "C:/datos",
           logDir: "C:/datos/logs",
           updaterEnabled: true,
+          updaterBlock: null,
         },
         check_for_update: null,
         list_investigations: [summary],

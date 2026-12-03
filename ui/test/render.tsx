@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { render, screen } from "@testing-library/react";
 import { vi } from "vitest";
-import type { AppInfo } from "../bindings";
+import type { AppInfo_Serialize as AppInfo } from "../bindings";
 import type {
   ActivityEntry,
   CertificateView,
@@ -95,6 +95,7 @@ export const appInfo: AppInfo = {
   dataDir: "C:/data",
   logDir: "C:/logs",
   updaterEnabled: true,
+  updaterBlock: null,
 };
 
 export function summary(overrides: Partial<InvestigationSummary> = {}): InvestigationSummary {

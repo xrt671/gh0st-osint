@@ -29,6 +29,13 @@ the fonts, crates and npm packages). On Windows they sit next to the executable;
   clicking "Install and restart".
 - **Distribution packages.** When built with `GH0ST_UPDATER_DISABLED=1` (the PKGBUILD does this),
   the update commands answer "updated by the package manager".
+- **Only the installed copy.** A binary without a packager marker (built by hand, `tauri dev`)
+  never updates itself; Settings says so. On Linux, with `.deb`/`.rpm` GH0ST first checks that the
+  running executable is the packaged one (`/usr/bin/gh0st`): if it is another copy, updating the
+  package would not change what the user opens, so nothing is installed and the error names the
+  running path. After installing, it checks that `dpkg`/`rpm` reports the new version, or for an
+  AppImage that the rewritten file is the downloaded one; otherwise it reports the update as not
+  applied instead of restarting into the old version.
 - The WebView has no permissions on the plugin: only our own `check_for_update` and
   `install_update` commands.
 - The server is `releases/latest/download/latest.json` in the GitHub repository. It requires the

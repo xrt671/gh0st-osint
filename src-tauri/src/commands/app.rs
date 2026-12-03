@@ -22,8 +22,9 @@ pub struct AppInfo {
     pub arch: String,
     pub data_dir: String,
     pub log_dir: String,
-    /// `false` en paquetes de distribuciones (AUR), que se actualizan con su gestor.
+    /// `false` si esta copia no se actualiza sola; `updater_block` dice por qué.
     pub updater_enabled: bool,
+    pub updater_block: Option<crate::commands::update::UpdaterBlock>,
 }
 
 #[tauri::command]
@@ -37,6 +38,7 @@ pub fn app_info(app: AppHandle) -> Result<AppInfo, AppError> {
         .app_log_dir()
         .map_err(|e| AppError::internal("No se pudo resolver el directorio de logs", &e))?;
     let package = app.package_info();
+    let updater_block = crate::commands::update::updater_block();
 
     Ok(AppInfo {
         name: package.name.clone(),
@@ -50,6 +52,7 @@ pub fn app_info(app: AppHandle) -> Result<AppInfo, AppError> {
         arch: std::env::consts::ARCH.to_owned(),
         data_dir: data_dir.display().to_string(),
         log_dir: log_dir.display().to_string(),
-        updater_enabled: crate::commands::update::UPDATER_ENABLED,
+        updater_enabled: updater_block.is_none(),
+        updater_block,
     })
 }
